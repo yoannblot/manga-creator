@@ -1,0 +1,26 @@
+line-length = 100
+target-version = "py313"
+
+[lint]
+select = [
+    "E",      # pycodestyle errors
+    "F",      # Pyflakes
+    "W",      # pycodestyle warnings
+    "UP",     # pyupgrade (modernize Python syntax)
+    "I",      # isort (import sorting)
+    "B",      # flake8-bugbear (detect likely bugs)
+    "S",      # flake8-bandit (security issues)
+    "D",      # pydocstyle (docstring quality)
+    "SIM",    # flake8-simplify (simplification suggestions)
+    "PERF",   # Perflint (performance)
+]
+ignore = [
+    "E501",   # line-length is enforced via line-length setting
+    "D100",   # Missing docstring in public module
+    "D104",   # Missing docstring in public package
+    "D203",   # 1 blank line required before class docstring
+    "D213",   # Multi-line docstring summary should start on next line
+]
+
+[lint.pydocstyle]
+convention = "google"

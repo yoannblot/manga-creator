@@ -1,4 +1,6 @@
-.PHONY: up down test clean shell build
+.PHONY: up down test clean shell build lint format type-check quality
+
+DOCKER_RUN := docker-compose run --rm app
 
 up:
 	docker-compose up -d
@@ -7,14 +9,29 @@ down: clean
 	docker-compose down --remove-orphans
 
 test:
-	docker-compose run app pytest tests/ -v
+	$(DOCKER_RUN) pytest tests/ -v
+
+lint:
+	$(DOCKER_RUN) ruff check src/
+
+format:
+	$(DOCKER_RUN) ruff format src/
+
+type-check:
+	$(DOCKER_RUN) pyright src/
+
+quality: format type-check test
+	@echo "✓ All quality checks passed!"
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
+	$(DOCKER_RUN) find . -type d -name __pycache__ -exec rm -rf {} +
+	$(DOCKER_RUN) find . -type f -name "*.pyc" -delete
+	docker-compose down --remove-orphans
 
 shell:
-	docker-compose run --rm app /bin/bash
+	$(DOCKER_RUN) /bin/bash
 
 build:
 	docker-compose build

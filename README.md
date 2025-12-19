@@ -7,6 +7,9 @@ A Domain-Driven Design (DDD) Python application for processing and creating mang
 - **Language:** Python 3.14+
 - **Build System:** Docker & Docker Compose
 - **Testing:** pytest 9.0+
+- **Code Quality:**
+  - **Linting & Formatting:** Ruff (strict mode)
+  - **Type Checking:** Pyright (strict mode)
 - **Package Manager:** setuptools
 
 ## Project Structure
@@ -52,10 +55,14 @@ Infrastructure Layer (Implementations)
 ### Quick Start
 
 ```bash
-make build    # Build the Docker image
-make up       # Start the application
-make shell    # Enter the container shell
-make test     # Run all tests
-make down     # Stop and clean up services
-make clean    # Remove Python cache files
+make build      # Build the Docker image
+make up         # Start the application
+make shell      # Enter the container shell
+make test       # Run all tests
+make down       # Stop and clean up services
+make quality    # Runs: format → type-check → test
+make clean      # Remove Python cache files and orphaned containers
+make format     # Auto-format code with Ruff
+make lint       # Check for style violations with Ruff
+make type-check # Run static type analysis with Pyright
 ```
