@@ -36,8 +36,8 @@ All dependencies point **inward** toward the domain layer:
 
 ```
 Interface Layer (CLI)
-    ↓``
-Application Layer (Use Cases)``
+    ↓
+Application Layer (Use Cases)
     ↓
 Domain Layer (Business Logic)
     ↓
