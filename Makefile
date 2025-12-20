@@ -8,7 +8,7 @@ down: clean
 	docker-compose down --remove-orphans
 
 test:
-	$(DOCKER_RUN) pytest tests/ -v
+	$(DOCKER_RUN) pytest tests/ -v --randomly-seed=12345
 
 test-coverage:
 	$(DOCKER_RUN) pytest tests/ -v --cov=src --cov-report=term-missing

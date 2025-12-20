@@ -29,6 +29,18 @@ class MangaChapter:
         except InvalidFileNameException:
             return False
 
+    def get_missing_pages(self) -> list[int]:
+        if self.totalPages == 0:
+            return []
+
+        expected_page_numbers: list[int] = list(range(1, self.totalPages + 1))
+        available_page_numbers: list[int] = self._get_page_numbers()
+        missing_page_numbers: list[int] = []
+        for page in expected_page_numbers:
+            if page not in available_page_numbers:
+                missing_page_numbers.append(page)
+        return missing_page_numbers
+
     def _get_page_numbers(self) -> list[int]:
         """Extract and return sorted page numbers from the chapter pages.
 

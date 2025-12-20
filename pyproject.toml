@@ -17,4 +17,3 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 strict = true
-addopts = "--randomly-seed=12345"
