@@ -1,0 +1,5 @@
+# IDE configuration
+.idea
+.venv
+
+.coverage

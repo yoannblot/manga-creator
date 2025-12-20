@@ -1,4 +1,3 @@
-.PHONY: up down test clean shell build lint format type-check quality
 
 DOCKER_RUN := docker-compose run --rm app
 
@@ -10,6 +9,9 @@ down: clean
 
 test:
 	$(DOCKER_RUN) pytest tests/ -v
+
+test-coverage:
+	$(DOCKER_RUN) pytest tests/ -v --cov=src --cov-report=term-missing
 
 lint:
 	$(DOCKER_RUN) ruff check src/
