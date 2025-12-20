@@ -3,7 +3,7 @@ from typing import final
 
 import pytest
 
-from domain.manga_chapter_repository import InvalidChapterNumberException
+from domain.manga_chapter_repository import InvalidChapterNumberError
 from infrastructure.file_manga_chapter_repository import FileMangaChapterRepository
 
 
@@ -15,7 +15,7 @@ class TestFileMangaChapterRepository:
             self.sut = FileMangaChapterRepository()
 
         def test_it_throws_an_invalid_chapter_number_exception_when_directory_path_is_invalid(self):
-            with pytest.raises(InvalidChapterNumberException) as exc_info:
+            with pytest.raises(InvalidChapterNumberError) as exc_info:
                 self.sut.get_chapter_number('path/to/chapter/xxx/')
             assert str(exc_info.value) == 'No chapter number found in directory: xxx'
 

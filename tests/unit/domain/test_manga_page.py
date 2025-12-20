@@ -1,7 +1,7 @@
 from typing import final
 
 import pytest
-from domain.manga_page import InvalidFileNameException
+from domain.manga_page import InvalidFileNameError
 from domain.manga_page import MangaPage
 
 
@@ -16,5 +16,5 @@ class TestMangaPage:
         assert sut.number() == 87
 
     def test_number_throws_exception_from_invalid_filename(self):
-        with pytest.raises(InvalidFileNameException):
+        with pytest.raises(InvalidFileNameError):
             MangaPage('this/path/is/longer/not-integer.jpg').number()

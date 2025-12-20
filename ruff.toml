@@ -1,30 +1,51 @@
-line-length = 100
+line-length = 120
 target-version = "py313"
 
 [lint]
 select = [
+    # Basic style and errors
     "E",      # pycodestyle errors
     "F",      # Pyflakes
     "W",      # pycodestyle warnings
+
+    # Python modernization and imports
     "UP",     # pyupgrade (modernize Python syntax)
     "I",      # isort (import sorting)
+    "FA",     # flake8-future-annotations
+
+    # Bug detection and best practices
     "B",      # flake8-bugbear (detect likely bugs)
     "S",      # flake8-bandit (security issues)
-    "D",      # pydocstyle (docstring quality)
     "SIM",    # flake8-simplify (simplification suggestions)
-    "PERF",   # Perflint (performance)
-    "RUF",    # Ruff-specific rules (modern Python patterns)
-    "ARG",    # flake8-unused-arguments (unused function parameters)
+
+    # Code quality and naming
+    "D",      # pydocstyle (docstring quality)
     "N",      # pep8-naming (naming conventions)
+    "A",      # flake8-builtins (builtin shadowing)
+
+    # Performance and optimization
+    "PERF",   # Perflint (performance)
+    "FURB",   # refurb (modernization)
+
+    # Function and control flow
+    "ARG",    # flake8-unused-arguments (unused function parameters)
     "RET",    # flake8-return (consistent returns)
+    "C901",   # McCabe complexity
     "TRY",    # tryceratops (exception handling best practices)
-]
-ignore = [
-    "E501",   # line-length is enforced via line-length setting
-    "D100",   # Missing docstring in public module
-    "D104",   # Missing docstring in public package
-    "D203",   # 1 blank line required before class docstring
-    "D213",   # Multi-line docstring summary should start on next line
+    "ERA",    # eradicate (find dead code)
+
+    # Advanced checks
+    "RUF",    # Ruff-specific rules (modern Python patterns)
+    "LOG",    # flake8-logging (proper logging usage)
+    "G",      # flake8-logging-format (stricter logging)
+    "C4",     # flake8-comprehensions
+    "PIE",    # flake8-pie (misc. improvements)
+    "PT",     # flake8-pytest-style (pytest conventions)
+    "TCH",    # flake8-type-checking (type checking imports)
+    "ISC",    # flake8-implicit-str-concat
+    "RSE",    # flake8-raise (exception raising)
+    "SLF",    # flake8-self (accessing private attributes)
+    "SLOT",   # flake8-slots (optimize with __slots__)
 ]
 
 [lint.pydocstyle]
@@ -32,3 +53,4 @@ convention = "google"
 
 [format]
 quote-style = "single"
+skip-magic-trailing-comma = false

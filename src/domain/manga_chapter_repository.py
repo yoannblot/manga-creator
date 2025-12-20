@@ -7,7 +7,7 @@ from domain.manga_page import MangaPage
 
 @dataclass(frozen=True)
 @final
-class InvalidChapterNumberException(ValueError):
+class InvalidChapterNumberError(ValueError):
     directory_name: str
 
     def __str__(self) -> str:

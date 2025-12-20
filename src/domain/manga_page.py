@@ -5,7 +5,7 @@ from typing import final
 
 @dataclass(frozen=True)
 @final
-class InvalidFileNameException(ValueError):
+class InvalidFileNameError(ValueError):
     pass
 
 
@@ -26,4 +26,4 @@ class MangaPage:
         try:
             return int(Path(self.filename).stem)
         except ValueError:
-            raise InvalidFileNameException()
+            raise InvalidFileNameError()

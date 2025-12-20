@@ -19,9 +19,5 @@ class QueryHandler:
     def handle(self, query: Query) -> list[int]:
         pages = self.repository.get_pages(query.directory_path)
         total_pages = max((page.number() for page in pages), default=0)
-        chapter = MangaChapter(
-            self.repository.get_chapter_number(query.directory_path),
-            pages,
-            total_pages,
-        )
+        chapter = MangaChapter(self.repository.get_chapter_number(query.directory_path), pages, total_pages)
         return chapter.get_missing_pages()

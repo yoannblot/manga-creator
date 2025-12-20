@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from domain.manga_chapter_repository import InvalidChapterNumberException
+from domain.manga_chapter_repository import InvalidChapterNumberError
 from domain.manga_chapter_repository import MangaChapterRepository
 from domain.manga_page import MangaPage
 
@@ -11,7 +11,7 @@ class FileMangaChapterRepository(MangaChapterRepository):
         directory_name: str = Path(directory_path).name
         match = re.search(r'\d+$', directory_name)
         if match is None:
-            raise InvalidChapterNumberException(directory_name)
+            raise InvalidChapterNumberError(directory_name)
         return int(match.group())
 
     def get_pages(self, directory_path: str) -> list[MangaPage]:
