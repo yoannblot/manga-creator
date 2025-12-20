@@ -100,11 +100,15 @@ Use `frozen=True` to enforce immutability. Value objects are compared by their f
 - Configure: `pyrightconfig.json`
 
 ### Code Style & Linting
-- **Tool:** Ruff (line length: 100 characters)
+- **Tool:** Ruff (line length: 120 characters)
 - **Docstring convention:** Google style
 - **Import sorting:** Automatic with Ruff
 - **Security checks:** Enabled (S rules in `ruff.toml`)
-- Configure: `ruff.toml`
+- **Separate test configuration:** `tests/ruff.toml` with relaxed rules for docstrings and assertions
+  - Tests are configured to ignore docstring requirements (D100-D106)
+  - Tests allow `assert` statements without security warnings (S101)
+  - Tests allow unused arguments common in test fixtures (ARG001-ARG002)
+- Configure: `ruff.toml` (production), `tests/ruff.toml` (tests)
 
 ### Testing
 - **Framework:** pytest

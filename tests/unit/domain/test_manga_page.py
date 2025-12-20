@@ -1,8 +1,8 @@
 from typing import final
 
 import pytest
-from domain.manga_page import InvalidFileNameError
-from domain.manga_page import MangaPage
+
+from domain.manga_page import InvalidFileNameError, MangaPage
 
 
 @final

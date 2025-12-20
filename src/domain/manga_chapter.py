@@ -1,12 +1,25 @@
+"""Domain model for manga chapters."""
+
 from dataclasses import dataclass
 from typing import final
 
-from domain.manga_page import MangaPage, InvalidFileNameError
+from domain.manga_page import InvalidFileNameError, MangaPage
 
 
 @dataclass(frozen=True)
 @final
 class MangaChapter:
+    """Immutable value object representing a manga chapter.
+
+    A chapter contains multiple pages identified by their filenames and tracks
+    the total number of pages in the chapter to detect missing pages.
+
+    Attributes:
+        number: The chapter number identifier.
+        pages: List of pages in the chapter.
+        total_pages: Expected total number of pages in the chapter.
+    """
+
     number: int
     pages: list[MangaPage]
     total_pages: int
@@ -48,11 +61,8 @@ class MangaChapter:
 
         expected_page_numbers: list[int] = list(range(1, self.total_pages + 1))
         available_page_numbers: list[int] = self._get_page_numbers()
-        missing_page_numbers: list[int] = []
-        for page in expected_page_numbers:
-            if page not in available_page_numbers:
-                missing_page_numbers.append(page)
-        return missing_page_numbers
+
+        return [page for page in expected_page_numbers if page not in available_page_numbers]
 
     def _get_page_numbers(self) -> list[int]:
         """Extract and return sorted page numbers from the chapter pages.
@@ -64,5 +74,4 @@ class MangaChapter:
           InvalidFileNameException: If any page has an invalid filename
               that cannot be parsed as an integer.
         """
-
         return sorted(page.number() for page in self.pages)

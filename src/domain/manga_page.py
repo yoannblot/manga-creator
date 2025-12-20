@@ -1,3 +1,5 @@
+"""Domain model for manga pages."""
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import final
@@ -6,12 +8,21 @@ from typing import final
 @dataclass(frozen=True)
 @final
 class InvalidFileNameError(ValueError):
-    pass
+    """Exception raised when a page filename cannot be parsed as a number."""
 
 
 @dataclass(frozen=True)
 @final
 class MangaPage:
+    """Immutable value object representing a manga page.
+
+    A page is identified by its filename, which should contain the page number
+    in its stem (filename without extension).
+
+    Attributes:
+        filename: The name of the page file.
+    """
+
     filename: str
 
     def number(self) -> int:
@@ -26,4 +37,4 @@ class MangaPage:
         try:
             return int(Path(self.filename).stem)
         except ValueError:
-            raise InvalidFileNameError()
+            raise InvalidFileNameError from None

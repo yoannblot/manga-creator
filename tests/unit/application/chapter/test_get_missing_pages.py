@@ -1,11 +1,13 @@
 from typing import final
 
-from application.chapter.get_missing_pages import QueryHandler, Query
+from application.chapter.get_missing_pages import Query, QueryHandler
 from tests.test_doubles import FakeMangaChapterRepository
 
 
 @final
 class TestQueryHandler:
+    sut: QueryHandler
+
     def setup_method(self) -> None:
         self.sut = QueryHandler(FakeMangaChapterRepository())
 

@@ -15,17 +15,21 @@ test-coverage:
 
 lint:
 	$(DOCKER_RUN) ruff check src/
-	$(DOCKER_RUN) ruff check tests/
+	$(DOCKER_RUN) ruff check tests/ --config tests/ruff.toml
+
+fix:
+	$(DOCKER_RUN) ruff check --fix src/
+	$(DOCKER_RUN) ruff check --fix tests/ --config tests/ruff.toml
 
 format:
 	$(DOCKER_RUN) ruff format src/
-	$(DOCKER_RUN) ruff format tests/
+	$(DOCKER_RUN) ruff format tests/ --config tests/ruff.toml
 
 type-check:
-	$(DOCKER_RUN) pyright src/
-	$(DOCKER_RUN) pyright tests/
+	$(DOCKER_RUN) pyright --project pyrightconfig.json src/
+	$(DOCKER_RUN) pyright --project tests/pyrightconfig.json tests/
 
-quality: format type-check test
+quality: format type-check lint test
 	@echo "✓ All quality checks passed!"
 
 clean:
