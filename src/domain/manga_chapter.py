@@ -30,6 +30,19 @@ class MangaChapter:
             return False
 
     def get_missing_pages(self) -> list[int]:
+        """Get the list of missing page numbers in the chapter.
+
+        Returns the page numbers that are expected (from 1 to totalPages)
+        but not present in the chapter's pages.
+
+        Returns:
+            list[int]: A list of missing page numbers, empty if chapter is
+                complete or totalPages is 0.
+
+        Raises:
+            InvalidFileNameException: If any page has an invalid filename
+                that cannot be parsed as an integer.
+        """
         if self.totalPages == 0:
             return []
 
