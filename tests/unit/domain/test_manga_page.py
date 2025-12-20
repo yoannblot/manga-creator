@@ -1,6 +1,6 @@
 import pytest
-from src.domain.manga_page import InvalidFileNameException
-from src.domain.manga_page import MangaPage
+from domain.manga_page import InvalidFileNameException
+from domain.manga_page import MangaPage
 
 def test_number_extracts_integer_from_filename():
     actual = MangaPage('0001.jpg')
