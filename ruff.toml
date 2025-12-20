@@ -13,6 +13,11 @@ select = [
     "D",      # pydocstyle (docstring quality)
     "SIM",    # flake8-simplify (simplification suggestions)
     "PERF",   # Perflint (performance)
+    "RUF",    # Ruff-specific rules (modern Python patterns)
+    "ARG",    # flake8-unused-arguments (unused function parameters)
+    "N",      # pep8-naming (naming conventions)
+    "RET",    # flake8-return (consistent returns)
+    "TRY",    # tryceratops (exception handling best practices)
 ]
 ignore = [
     "E501",   # line-length is enforced via line-length setting
@@ -24,3 +29,6 @@ ignore = [
 
 [lint.pydocstyle]
 convention = "google"
+
+[format]
+quote-style = "single"

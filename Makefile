@@ -15,12 +15,15 @@ test-coverage:
 
 lint:
 	$(DOCKER_RUN) ruff check src/
+	$(DOCKER_RUN) ruff check tests/
 
 format:
 	$(DOCKER_RUN) ruff format src/
+	$(DOCKER_RUN) ruff format tests/
 
 type-check:
 	$(DOCKER_RUN) pyright src/
+	$(DOCKER_RUN) pyright tests/
 
 quality: format type-check test
 	@echo "✓ All quality checks passed!"

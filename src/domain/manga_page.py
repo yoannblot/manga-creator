@@ -3,8 +3,9 @@ from pathlib import Path
 from typing import final
 
 
+@dataclass(frozen=True)
 @final
-class InvalidFileNameException(Exception):
+class InvalidFileNameException(ValueError):
     pass
 
 
