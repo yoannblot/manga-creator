@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import final
+from typing import final, override
 
 from domain.manga_page import MangaPage
 
@@ -10,6 +10,7 @@ from domain.manga_page import MangaPage
 class InvalidChapterNumberError(ValueError):
     directory_name: str
 
+    @override
     def __str__(self) -> str:
         return f'No chapter number found in directory: {self.directory_name}'
 

@@ -11,6 +11,8 @@ from infrastructure.file_manga_chapter_repository import FileMangaChapterReposit
 class TestFileMangaChapterRepository:
     @final
     class TestGetChapterNumber:
+        sut: FileMangaChapterRepository
+
         def setup_method(self) -> None:
             self.sut = FileMangaChapterRepository()
 
@@ -27,6 +29,8 @@ class TestFileMangaChapterRepository:
 
     @final
     class TestGetPages:
+        sut: FileMangaChapterRepository
+
         def setup_method(self) -> None:
             self.sut = FileMangaChapterRepository()
 

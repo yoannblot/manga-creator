@@ -22,8 +22,8 @@ format:
 	$(DOCKER_RUN) ruff format tests/
 
 type-check:
-	$(DOCKER_RUN) pyright src/
-	$(DOCKER_RUN) pyright tests/
+	$(DOCKER_RUN) pyright --project pyrightconfig.json src/
+	$(DOCKER_RUN) pyright --project tests/pyrightconfig.json tests/
 
 quality: format type-check test
 	@echo "✓ All quality checks passed!"

@@ -6,6 +6,8 @@ from tests.test_doubles import FakeMangaChapterRepository
 
 @final
 class TestQueryHandler:
+    sut: QueryHandler
+
     def setup_method(self) -> None:
         self.sut = QueryHandler(FakeMangaChapterRepository())
 
