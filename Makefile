@@ -45,3 +45,10 @@ shell:
 
 build:
 	docker-compose build
+
+install:
+	uv pip install -e ".[dev]"
+
+update:
+	uv lock --upgrade
+	@echo "✓ Dependencies updated! Run: make build && make quality"

@@ -1,5 +1,35 @@
 # IDE configuration
 .idea
-.venv
+.vscode
+*.swp
+*.swo
 
+# Virtual environments
+.venv
+venv/
+env/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Testing
 .coverage
+.pytest_cache/
+htmlcov/
+
+# uv artifacts
+.python-version
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db

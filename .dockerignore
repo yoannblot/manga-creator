@@ -1,0 +1,22 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.idea
+
+# Virtual environments
+.venv
+venv/
+env/
+
+# Test outputs
+.coverage
+
+# Documentation (except README)
+*.md
+!README.md
+
+# CI/CD
+.github/

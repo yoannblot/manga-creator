@@ -1,17 +1,26 @@
 [build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [project]
 name = "manga-creator"
 version = "0.1.0"
 requires-python = ">=3.14"
+dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "pytest-randomly", "ruff", "pyright", "pylint"]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
+    "pytest-randomly>=4.0.1",
+    "ruff>=0.14.10",
+    "pyright>=1.1.407",
+    "pylint>=4.0.4",
+    "astroid>=4.0.2",
+]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/domain", "src/application", "src/infrastructure", "src/interface"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
