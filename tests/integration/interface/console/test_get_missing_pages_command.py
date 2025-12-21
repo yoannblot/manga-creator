@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 from typing import final
 
 import pytest
 
-from application.chapter.get_missing_pages import GetMissingPagesQueryHandler
 from interface.console.get_missing_pages_command import GetMissingPagesCommand
-from tests.test_doubles import FakeMangaChapterRepository
+from tests.di.test_container import TestContainer
 
 
 @final
@@ -12,7 +13,8 @@ class TestGetMissingPagesCommand:
     sut: GetMissingPagesCommand
 
     def setup_method(self) -> None:
-        self.sut = GetMissingPagesCommand(GetMissingPagesQueryHandler(FakeMangaChapterRepository()))
+        container = TestContainer()
+        self.sut = GetMissingPagesCommand(container.get_missing_pages_query_handler())
 
     def test_it_exits_when_path_is_not_given(self, capsys: pytest.CaptureFixture[str]) -> None:
         with pytest.raises(SystemExit) as exc_info:

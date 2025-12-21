@@ -28,7 +28,8 @@ format:
 
 type-check:
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/src.json src/
-	$(DOCKER_RUN) pyright --project quality-tools/pyright/tests.json tests/
+	$(DOCKER_RUN) pyright --project quality-tools/pyright/unit-tests.json tests/unit/
+	$(DOCKER_RUN) pyright --project quality-tools/pyright/integration-tests.json tests/integration/
 
 quality: format fix type-check test
 	@echo "✓ All quality checks passed!"

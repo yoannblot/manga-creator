@@ -6,7 +6,9 @@ build-backend = "hatchling.build"
 name = "manga-creator"
 version = "0.1.0"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "dependency-injector>=4.48.3",
+]
 
 [project.optional-dependencies]
 dev = [

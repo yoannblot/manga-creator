@@ -1,0 +1,105 @@
+{
+  "typeCheckingMode": "strict",
+  "pythonVersion": "3.14",
+  "include": ["../../tests/integration/"],
+  "extraPaths": ["../../src", "../../tests/"],
+
+  "strictListInference": true,
+  "strictDictionaryInference": true,
+  "strictSetInference": true,
+
+  "reportGeneralTypeIssues": true,
+  "reportPropertyTypeMismatch": true,
+  "reportFunctionMemberAccess": true,
+
+  "reportMissingImports": false,
+
+  "reportImportCycles": true,
+  "reportDuplicateImport": true,
+  "reportWildcardImportFromLibrary": true,
+  "reportPrivateUsage": true,
+  "reportMissingTypeStubs": false,
+  "reportMissingModuleSource": false,
+
+  "reportUndefinedVariable": true,
+  "reportUnboundVariable": true,
+  "reportPossiblyUnboundVariable": true,
+  "reportRedeclaration": true,
+  "reportConstantRedefinition": true,
+  "reportUnhashable": true,
+
+  "reportOptionalSubscript": true,
+  "reportOptionalMemberAccess": true,
+  "reportOptionalCall": true,
+  "reportOptionalIterable": true,
+  "reportOptionalContextManager": true,
+  "reportOptionalOperand": true,
+
+  "reportArgumentType": true,
+  "reportAssignmentType": true,
+  "reportReturnType": true,
+  "reportCallIssue": true,
+  "reportInconsistentOverload": true,
+  "reportNoOverloadImplementation": true,
+
+  "reportAttributeAccessIssue": true,
+  "reportIndexIssue": true,
+  "reportOperatorIssue": true,
+
+  "reportIncompatibleMethodOverride": true,
+  "reportIncompatibleVariableOverride": true,
+  "reportInconsistentConstructor": true,
+  "reportMissingSuperCall": true,
+  "reportImplicitOverride": true,
+
+  "reportAbstractUsage": true,
+  "reportUntypedFunctionDecorator": true,
+  "reportUntypedClassDecorator": true,
+  "reportUntypedBaseClass": true,
+  "reportUntypedNamedTuple": true,
+  "reportUninitializedInstanceVariable": false,
+
+  "reportUnusedClass": true,
+  "reportUnusedFunction": true,
+  "reportUnusedVariable": true,
+  "reportUnusedImport": true,
+  "reportUnusedCallResult": false,
+  "reportUnusedCoroutine": true,
+  "reportUnusedExcept": true,
+  "reportUnusedExpression": true,
+
+  "reportMissingParameterType": true,
+  "reportMissingTypeArgument": true,
+  "reportInvalidTypeArguments": true,
+  "reportInvalidTypeForm": true,
+  "reportUnknownParameterType": true,
+  "reportUnknownArgumentType": false,
+  "reportUnknownLambdaType": true,
+  "reportUnknownVariableType": false,
+  "reportUnknownMemberType": false,
+
+  "reportAssertTypeFailure": true,
+  "reportTypeCommentUsage": true,
+  "reportDeprecated": true,
+  "reportCallInDefaultInitializer": true,
+
+  "reportUnnecessaryIsInstance": true,
+  "reportUnnecessaryCast": true,
+  "reportUnnecessaryComparison": true,
+  "reportUnnecessaryContains": true,
+  "reportAssertAlwaysTrue": true,
+  "reportImplicitStringConcatenation": true,
+
+  "reportSelfClsParameterName": true,
+  "reportInvalidStringEscapeSequence": true,
+
+  "reportInvalidStubStatement": true,
+  "reportIncompleteStub": true,
+  "reportUnsupportedDunderAll": true,
+  "reportTypedDictNotRequiredAccess": true,
+
+  "reportMatchNotExhaustive": true,
+  "reportUnreachable": true,
+
+  "reportUnnecessaryTypeIgnoreComment": true
+}

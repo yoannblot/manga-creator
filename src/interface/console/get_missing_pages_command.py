@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import final
 
 from application.chapter.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
-from infrastructure.file_manga_chapter_repository import FileMangaChapterRepository
+from infrastructure.di.container import Container
 
 
 @dataclass(frozen=True)
@@ -31,5 +31,7 @@ class GetMissingPagesCommand:
 
 
 if __name__ == '__main__':
-    command = GetMissingPagesCommand(GetMissingPagesQueryHandler(FileMangaChapterRepository()))
+    container = Container()
+    handler = container.get_missing_pages_query_handler()
+    command = GetMissingPagesCommand(handler)
     command(sys.argv)
