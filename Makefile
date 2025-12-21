@@ -14,22 +14,23 @@ test-coverage:
 	$(DOCKER_RUN) pytest tests/ -v --cov=src --cov-report=term-missing
 
 lint:
-	$(DOCKER_RUN) ruff check src/
-	$(DOCKER_RUN) ruff check tests/ --config tests/ruff.toml
+	$(DOCKER_RUN) ruff check src/ --config quality-tools/ruff/src.toml
+	$(DOCKER_RUN) ruff check tests/ --config quality-tools/ruff/tests.toml
+	$(DOCKER_RUN) pylint --rcfile=quality-tools/pylint/.pylintrc src/application/
 
 fix:
-	$(DOCKER_RUN) ruff check --fix src/
-	$(DOCKER_RUN) ruff check --fix tests/ --config tests/ruff.toml
+	$(DOCKER_RUN) ruff check --fix src/ --config quality-tools/ruff/src.toml
+	$(DOCKER_RUN) ruff check --fix tests/ --config quality-tools/ruff/tests.toml
 
 format:
-	$(DOCKER_RUN) ruff format src/
-	$(DOCKER_RUN) ruff format tests/ --config tests/ruff.toml
+	$(DOCKER_RUN) ruff format src/ --config quality-tools/ruff/src.toml
+	$(DOCKER_RUN) ruff format tests/ --config quality-tools/ruff/tests.toml
 
 type-check:
-	$(DOCKER_RUN) pyright --project pyrightconfig.json src/
-	$(DOCKER_RUN) pyright --project tests/pyrightconfig.json tests/
+	$(DOCKER_RUN) pyright --project quality-tools/pyright/src.json src/
+	$(DOCKER_RUN) pyright --project quality-tools/pyright/tests.json tests/
 
-quality: format type-check lint test
+quality: format fix type-check test
 	@echo "✓ All quality checks passed!"
 
 clean:

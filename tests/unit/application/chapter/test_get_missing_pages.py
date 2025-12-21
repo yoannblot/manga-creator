@@ -1,21 +1,24 @@
 from typing import final
 
-from application.chapter.get_missing_pages import Query, QueryHandler
+from application.chapter.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
 from tests.test_doubles import FakeMangaChapterRepository
 
 
 @final
-class TestQueryHandler:
-    sut: QueryHandler
+class TestGetMissingPagesQueryHandler:
+    sut: GetMissingPagesQueryHandler
 
     def setup_method(self) -> None:
-        self.sut = QueryHandler(FakeMangaChapterRepository())
+        self.sut = GetMissingPagesQueryHandler(FakeMangaChapterRepository())
 
     def test_it_returns_an_empty_list_when_chapter_is_empty(self) -> None:
-        assert self.sut.handle(Query('fake')) == []
+        actual = self.sut.handle(GetMissingPagesQuery('fake'))
+        assert actual.missing_pages == []
 
     def test_it_returns_a_missing_page(self) -> None:
-        assert self.sut.handle(Query('missing-1')) == [1]
+        actual = self.sut.handle(GetMissingPagesQuery('missing-1'))
+        assert actual.missing_pages == [1]
 
     def test_it_returns_several_missing_pages(self) -> None:
-        assert self.sut.handle(Query('missing-all')) == [1, 2]
+        actual = self.sut.handle(GetMissingPagesQuery('missing-all'))
+        assert actual.missing_pages == [1, 2]

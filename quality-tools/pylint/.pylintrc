@@ -1,0 +1,13 @@
+[MAIN]
+load-plugins=cqrs_checker
+py-version=3.14
+init-hook=import sys, os; sys.path.insert(0, os.path.join(os.getcwd(), 'quality-tools/pylint'))
+
+[MESSAGES CONTROL]
+disable=all
+enable=cqrs-missing-final,cqrs-new-method,cqrs-mutable-attribute
+
+[REPORTS]
+output-format=colorized
+reports=no
+score=no

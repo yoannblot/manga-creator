@@ -4,7 +4,10 @@ import re
 from pathlib import Path
 from typing import override
 
-from domain.manga_chapter_repository import InvalidChapterNumberError, MangaChapterRepository
+from domain.manga_chapter_repository import (
+    InvalidChapterNumberError,
+    MangaChapterRepository,
+)
 from domain.manga_page import MangaPage
 
 
