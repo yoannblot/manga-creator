@@ -1,5 +1,6 @@
 """Domain model for manga pages."""
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import final
@@ -9,6 +10,8 @@ from typing import final
 @final
 class InvalidFileNameError(ValueError):
     """Exception raised when a page filename cannot be parsed as a number."""
+
+    file_name: str
 
 
 @dataclass(frozen=True)
@@ -34,7 +37,8 @@ class MangaPage:
         Raises:
           InvalidFileNameException: If invalid filename that cannot be parsed as an integer.
         """
-        try:
-            return int(Path(self.filename).stem)
-        except ValueError:
-            raise InvalidFileNameError from None
+        stem = Path(self.filename).stem
+        matches = re.findall(r'\d+', stem)
+        if not matches:
+            raise InvalidFileNameError(self.filename)
+        return int(matches[-1])

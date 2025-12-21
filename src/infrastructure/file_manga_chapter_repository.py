@@ -1,8 +1,9 @@
 """File-based repository implementation for manga chapters."""
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import override
+from typing import final, override
 
 from domain.manga_chapter_repository import (
     InvalidChapterNumberError,
@@ -11,6 +12,8 @@ from domain.manga_chapter_repository import (
 from domain.manga_page import MangaPage
 
 
+@dataclass(frozen=True)
+@final
 class FileMangaChapterRepository(MangaChapterRepository):
     """Repository implementation that retrieves manga chapters from the filesystem.
 
@@ -44,6 +47,8 @@ class FileMangaChapterRepository(MangaChapterRepository):
     @override
     def get_pages(self, directory_path: str) -> list[MangaPage]:
         """Load manga pages from a directory."""
-        return [
-            MangaPage(file_path.name) for file_path in sorted(Path(directory_path).glob('*')) if file_path.is_file()
-        ]
+        directory = Path(directory_path)
+        if not directory.is_dir():
+            return []
+
+        return [MangaPage(file_path.name) for file_path in sorted(directory.glob('*.jpg')) if file_path.is_file()]
