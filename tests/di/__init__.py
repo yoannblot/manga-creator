@@ -1,1 +1,0 @@
-"""Test dependency injection configuration."""

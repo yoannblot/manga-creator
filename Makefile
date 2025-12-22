@@ -32,7 +32,7 @@ type-check:
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/integration-tests.json tests/integration/
 
 dead-code:
-	$(DOCKER_RUN) vulture src/
+	$(DOCKER_RUN) vulture src/ console.py config_di.py
 
 layer-check:
 	$(DOCKER_RUN) bash -c "cd /app && PYTHONPATH=/app/src lint-imports --config quality-tools/import-linter/pyproject.toml --cache-dir /tmp/import-linter"
