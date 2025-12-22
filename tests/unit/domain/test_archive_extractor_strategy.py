@@ -11,11 +11,7 @@ class TestArchiveExtractorStrategy:
     sut: ArchiveExtractorStrategy
 
     def setup_method(self) -> None:
-        self.sut = ArchiveExtractorStrategy(
-            [
-                FakeArchiveExtractorRepository(),
-            ]
-        )
+        self.sut = ArchiveExtractorStrategy([FakeArchiveExtractorRepository()])
 
     def test_it_throws_an_unknown_archive_type(self):
         with pytest.raises(UnknownArchiveTypeError):
@@ -32,3 +28,9 @@ class TestArchiveExtractorStrategy:
     def test_it_returns_two_images(self):
         actual = self.sut.extract(FAKE_ARCHIVE_PREFIX + '2')
         assert len(actual) == 2
+
+    def test_it_returns_many_images(self):
+        actual = self.sut.extract(FAKE_ARCHIVE_PREFIX + '5')
+        assert len(actual) == 5
+        for number, image in enumerate(actual):
+            assert image.page_number == number + 1

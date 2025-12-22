@@ -1,0 +1,39 @@
+from typing import final
+from unittest.mock import MagicMock
+
+from application.extract_pages_from_archive import ExtractPagesFromArchiveCommand, ExtractPagesFromArchiveCommandHandler
+from domain.archive_extractor_strategy import ArchiveExtractorStrategy
+from domain.file_repository import FileRepository
+from tests.test_doubles import FAKE_ARCHIVE_PREFIX, FakeArchiveExtractorRepository
+
+
+@final
+class TestExtractPagesFromArchiveCommandHandler:
+    sut: ExtractPagesFromArchiveCommandHandler
+    file_repository: MagicMock = MagicMock(spec=FileRepository)
+
+    def setup_method(self) -> None:
+        self.sut = ExtractPagesFromArchiveCommandHandler(
+            ArchiveExtractorStrategy([FakeArchiveExtractorRepository()]),
+            self.file_repository,
+        )
+
+    def test_it_creates_a_directory(self) -> None:
+        self.sut.handle(ExtractPagesFromArchiveCommand(FAKE_ARCHIVE_PREFIX + '1'))
+        self.file_repository.create_directory.assert_called_with(FAKE_ARCHIVE_PREFIX + '1')
+
+    def test_it_creates_one_image(self) -> None:
+        directory: str = FAKE_ARCHIVE_PREFIX + '1'
+        self.sut.handle(ExtractPagesFromArchiveCommand(directory))
+        self._assert_image_was_created(directory, 1)
+
+    def test_it_creates_multiple_images(self) -> None:
+        directory: str = FAKE_ARCHIVE_PREFIX + '3'
+        self.sut.handle(ExtractPagesFromArchiveCommand(directory))
+        self._assert_image_was_created(directory, 1)
+        self._assert_image_was_created(directory, 2)
+        self._assert_image_was_created(directory, 3)
+
+    def _assert_image_was_created(self, directory: str, image_number: int) -> None:
+        image_path: str = f'{directory}/00{image_number}.jpg'
+        self.file_repository.create_file.assert_any_call(image_path, b'')

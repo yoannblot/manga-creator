@@ -5,6 +5,7 @@ from dependency_injector import containers, providers
 from application.extract_pages_from_archive import ExtractPagesFromArchiveCommandHandler
 from application.get_missing_pages import GetMissingPagesQueryHandler
 from domain.archive_extractor_strategy import ArchiveExtractorStrategy
+from infrastructure.path_file_repository import PathFileRepository
 from tests.test_doubles import FakeArchiveExtractorRepository, FakeMangaChapterRepository
 
 
@@ -29,4 +30,6 @@ class TestContainer(containers.DeclarativeContainer):
     )
 
     # Application Layer - Command handlers
-    extract_pages_command_handler = providers.Factory(ExtractPagesFromArchiveCommandHandler, archive_extractor_strategy)
+    extract_pages_command_handler = providers.Factory(
+        ExtractPagesFromArchiveCommandHandler, archive_extractor_strategy, PathFileRepository()
+    )

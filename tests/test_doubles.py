@@ -1,10 +1,12 @@
+from pathlib import Path
 from typing import final, override
 
 from domain.archive_extractor_repository import ArchiveExtractorRepository, ExtractedImage
 from domain.manga_chapter_repository import MangaChapterRepository
 from domain.manga_page import MangaPage
 
-FAKE_ARCHIVE_PREFIX: str = 'fake-'
+PROJECT_ROOT = Path(__file__).parent.parent
+FAKE_ARCHIVE_PREFIX: str = str(PROJECT_ROOT / 'tmp' / 'fake-')
 
 
 @final

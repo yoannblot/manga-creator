@@ -5,24 +5,6 @@ from dataclasses import dataclass
 from typing import final
 
 
-@final
-class ArchiveFileNotFoundError(ValueError):
-    """Exception raised when an archive file cannot be found.
-
-    Attributes:
-        archive_path: The path to the archive file that was not found.
-    """
-
-    def __init__(self, archive_path: str) -> None:
-        """Initialize the exception.
-
-        Args:
-            archive_path: The path to the archive file that was not found.
-        """
-        self.archive_path = archive_path
-        super().__init__(f'Archive file not found: {archive_path}')
-
-
 @dataclass(frozen=True)
 @final
 class ExtractedImage:
@@ -35,6 +17,14 @@ class ExtractedImage:
 
     image_bytes: bytes
     page_number: int
+
+    def file_name(self) -> str:
+        """Generate a standard filename for this extracted image.
+
+        Returns:
+            A filename in the format '{page_number:03d}.jpg' (zero-padded to 3 digits).
+        """
+        return f'{self.page_number:03d}.jpg'
 
 
 class ArchiveExtractorRepository(ABC):
