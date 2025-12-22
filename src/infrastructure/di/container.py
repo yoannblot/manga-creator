@@ -6,6 +6,7 @@ from application.extract_pages_from_archive import ExtractPagesFromArchiveComman
 from application.get_missing_pages import GetMissingPagesQueryHandler
 from domain.archive_extractor_strategy import ArchiveExtractorStrategy
 from infrastructure.file_manga_chapter_repository import FileMangaChapterRepository
+from infrastructure.path_file_repository import PathFileRepository
 
 
 class Container(containers.DeclarativeContainer):
@@ -17,6 +18,7 @@ class Container(containers.DeclarativeContainer):
 
     # Infrastructure Layer - Repository implementations
     manga_chapter_repository = providers.Singleton(FileMangaChapterRepository)
+    file_repository = providers.Singleton(PathFileRepository)
 
     # Application Layer - Query handlers
     get_missing_pages_query_handler = providers.Factory(
@@ -26,5 +28,5 @@ class Container(containers.DeclarativeContainer):
 
     # Application Layer - Command handlers
     extract_pages_command_handler = providers.Factory(
-        ExtractPagesFromArchiveCommandHandler, ArchiveExtractorStrategy([])
+        ExtractPagesFromArchiveCommandHandler, strategy=ArchiveExtractorStrategy([]), file_repository=file_repository
     )

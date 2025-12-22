@@ -19,6 +19,7 @@ dev = [
     "pyright>=1.1.407",
     "pylint>=4.0.4",
     "astroid>=4.0.2",
+    "vulture>=2.14"
 ]
 
 [tool.hatch.build.targets.wheel]

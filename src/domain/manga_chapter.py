@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import final
 
-from domain.manga_page import InvalidFileNameError, MangaPage
+from domain.manga_page import MangaPage
 
 
 @dataclass(frozen=True)
@@ -23,24 +23,6 @@ class MangaChapter:
     number: int
     pages: list[MangaPage]
     total_pages: int
-
-    def is_complete(self) -> bool:
-        """Check if the chapter contains all expected pages in correct order.
-
-        A chapter is considered complete if it contains all pages numbered
-        sequentially from 1 to total_pages, or if total_pages is 0 (empty chapter).
-        Returns False if any page has an invalid filename.
-
-        Returns:
-            bool: True if the chapter is complete, False otherwise.
-        """
-        if self.total_pages == 0:
-            return True
-
-        try:
-            return self._get_page_numbers() == list(range(1, self.total_pages + 1))
-        except InvalidFileNameError:
-            return False
 
     def get_missing_pages(self) -> list[int]:
         """Get the list of missing page numbers in the chapter.

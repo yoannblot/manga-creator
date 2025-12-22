@@ -31,7 +31,10 @@ type-check:
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/unit-tests.json tests/unit/
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/integration-tests.json tests/integration/
 
-quality: format fix type-check test
+dead-code:
+	$(DOCKER_RUN) vulture src/
+
+quality: format fix dead-code type-check test
 	@echo "✓ All quality checks passed!"
 
 clean:
