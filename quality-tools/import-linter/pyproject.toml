@@ -1,0 +1,40 @@
+[tool.importlinter]
+root_package = "manga_creator"
+
+include_external_packages = true
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Domain layer isolation"
+type = "forbidden"
+source_modules = [
+    "manga_creator.domain",
+]
+forbidden_modules = [
+    "manga_creator.application",
+    "manga_creator.infrastructure",
+    "manga_creator.interface",
+    "pathlib",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application layer isolation"
+type = "forbidden"
+source_modules = [
+    "manga_creator.application",
+]
+forbidden_modules = [
+    "manga_creator.infrastructure",
+    "manga_creator.interface",
+    "pathlib",
+]
+
+[[tool.importlinter.contracts]]
+name = "Infrastructure layer isolation"
+type = "forbidden"
+source_modules = [
+    "manga_creator.infrastructure",
+]
+forbidden_modules = [
+    "manga_creator.interface",
+]

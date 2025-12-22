@@ -1,9 +1,9 @@
 from pathlib import Path
 from typing import final, override
 
-from domain.archive_extractor_repository import ArchiveExtractorRepository, ExtractedImage
-from domain.manga_chapter_repository import MangaChapterRepository
-from domain.manga_page import MangaPage
+from manga_creator.domain.archive_extractor_repository import ArchiveExtractorRepository, ExtractedImage
+from manga_creator.domain.manga_chapter_repository import MangaChapterRepository
+from manga_creator.domain.manga_page import MangaPage
 
 PROJECT_ROOT = Path(__file__).parent.parent
 FAKE_ARCHIVE_PREFIX: str = str(PROJECT_ROOT / 'tmp' / 'fake-')
@@ -18,12 +18,12 @@ class FakeMangaChapterRepository(MangaChapterRepository):
     @override
     def get_pages(self, directory_path: str) -> list[MangaPage]:
         if directory_path == 'missing-1':
-            return [MangaPage('2.jpg'), MangaPage('3.jpg')]
+            return [MangaPage(2), MangaPage(3)]
 
         if directory_path == 'missing-all':
-            return [MangaPage('3.jpg')]
+            return [MangaPage(3)]
 
-        return [MangaPage('1.jpg'), MangaPage('2.jpg'), MangaPage('3.jpg')]
+        return [MangaPage(1), MangaPage(2), MangaPage(3)]
 
 
 @final

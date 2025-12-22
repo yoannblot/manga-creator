@@ -27,34 +27,48 @@ The application follows a **clean layered architecture** with inward-pointing de
 
 ```
 src/
-├── domain/                          # Business logic (core - zero external dependencies)
-│   ├── manga_page.py               # MangaPage value object for page identification
-│   ├── manga_chapter.py            # MangaChapter domain entity
-│   ├── manga_chapter_repository.py # Repository interface (domain contract)
-│   └── __init__.py
-├── application/                     # Use cases and orchestration
-│   ├── chapter/
-│   │   └── get_missing_pages.py    # Query handler for finding missing pages
-│   ├── common/
-│   │   └── query.py                # Query base class (CQRS pattern)
-│   └── __init__.py
-├── infrastructure/                  # Implementations and external services
-│   ├── file_manga_chapter_repository.py  # File-based repository implementation
-│   └── __init__.py
-├── interface/                       # CLI and user-facing layer
-│   ├── console/
-│   │   └── get_missing_pages_command.py  # CLI command for missing pages detection
-│   └── __init__.py
-└── __init__.py
+└── manga_creator/
+    ├── domain/                          # Business logic (core - zero external dependencies)
+    │   ├── manga_page.py               # MangaPage value object for page identification
+    │   ├── manga_chapter.py            # MangaChapter domain entity
+    │   ├── manga_chapter_repository.py # Repository interface (domain contract)
+    │   ├── archive_extractor_repository.py  # Archive extraction interface
+    │   ├── archive_extractor_strategy.py    # Strategy for archive extraction
+    │   ├── file_repository.py          # File handling interface
+    │   └── __init__.py
+    ├── application/                     # Use cases and orchestration
+    │   ├── common/
+    │   │   ├── command.py              # Command base class (CQRS pattern)
+    │   │   └── query.py                # Query base class (CQRS pattern)
+    │   ├── get_missing_pages.py        # Query handler for finding missing pages
+    │   ├── extract_pages_from_archive.py   # Command handler for archive extraction
+    │   └── __init__.py
+    ├── infrastructure/                  # Implementations and external services
+    │   ├── di/
+    │   │   └── container.py            # Dependency injection container
+    │   ├── file_manga_chapter_repository.py  # File-based chapter repository
+    │   ├── path_file_repository.py     # File path repository implementation
+    │   └── __init__.py
+    ├── interface/                       # CLI and user-facing layer
+    │   ├── console/
+    │   │   ├── get_missing_pages_command.py        # CLI command for missing pages
+    │   │   └── extract_pages_from_archive_command.py   # CLI command for extraction
+    │   └── __init__.py
+    └── __init__.py
 
 tests/
-├── unit/                           # Unit tests for isolated components
-│   ├── domain/                     # Domain logic tests
-│   └── application/                # Use case tests
-└── integration/                    # Integration tests
-    ├── infrastructure/             # Repository implementation tests
-    └── interface/
-        └── console/                # CLI command tests
+├── di/                              # Dependency injection tests
+│   └── test_container.py            # DI container tests
+├── unit/                            # Unit tests for isolated components
+│   └── manga_creator/
+│       ├── domain/                  # Domain logic tests
+│       └── application/             # Use case tests
+├── integration/                     # Integration tests
+│   └── manga_creator/
+│       ├── infrastructure/          # Repository implementation tests
+│       └── interface/
+│           └── console/             # CLI command tests
+└── test_doubles.py                  # Test fixtures and fake implementations
 ```
 
 ### Dependency Flow
@@ -157,15 +171,16 @@ The project includes comprehensive tests at multiple levels:
 make test
 
 # Run specific test file
-docker-compose run --rm app pytest tests/unit/domain/test_manga_page.py -v
+docker-compose run --rm app pytest tests/unit/manga_creator/domain/test_manga_page.py -v
 
 # Run specific test
-docker-compose run --rm app pytest tests/unit/domain/test_manga_page.py::TestMangaPage::test_number_extracts_integer_from_filename -v
+docker-compose run --rm app pytest tests/unit/manga_creator/domain/test_manga_page.py::TestMangaPage::test_number_extracts_integer_from_filename -v
 ```
 
 **Test structure:**
-- **Unit tests**: Domain and application logic in isolation
-- **Integration tests**: Repository and CLI command behavior with real file I/O
+- **Unit tests** (`tests/unit/manga_creator/`): Domain and application logic in isolation
+- **Integration tests** (`tests/integration/manga_creator/`): Repository and CLI command behavior with real file I/O
+- **DI Tests** (`tests/di/`): Dependency injection container configuration
 
 ## Code Quality Standards
 
@@ -174,6 +189,11 @@ All code must adhere to:
 - ✅ **Type Safety**: Pyright strict mode (no implicit `Any`)
 - ✅ **Style**: Ruff with 120 character line length, Google-style docstrings
 - ✅ **Testing**: All public code paths covered by tests
-- ✅ **Architecture**: Strict layered dependencies flowing inward
+- ✅ **Architecture**: Strict layered dependencies enforced with import-linter
+  - Domain layer: ZERO dependencies on other layers
+  - Application layer: No dependencies on infrastructure or interface
+  - Infrastructure layer: No dependencies on interface
+
+The `make layer-check` command validates architecture contracts using import-linter, ensuring no circular dependencies or layer violations can slip through.
 
 Run `make quality` before committing to ensure compliance.

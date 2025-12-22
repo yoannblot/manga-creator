@@ -1,0 +1,1 @@
+"""Manga creator application package."""

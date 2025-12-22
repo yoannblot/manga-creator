@@ -16,7 +16,7 @@ test-coverage:
 lint:
 	$(DOCKER_RUN) ruff check src/ --config quality-tools/ruff/src.toml
 	$(DOCKER_RUN) ruff check tests/ --config quality-tools/ruff/tests.toml
-	$(DOCKER_RUN) pylint --rcfile=quality-tools/pylint/.pylintrc src/application/
+	$(DOCKER_RUN) pylint --rcfile=quality-tools/pylint/.pylintrc src/manga_creator/application/
 
 fix:
 	$(DOCKER_RUN) ruff check --fix src/ --config quality-tools/ruff/src.toml
@@ -34,7 +34,10 @@ type-check:
 dead-code:
 	$(DOCKER_RUN) vulture src/
 
-quality: format fix dead-code type-check test
+layer-check:
+	$(DOCKER_RUN) bash -c "cd /app && PYTHONPATH=/app/src lint-imports --config quality-tools/import-linter/pyproject.toml --cache-dir /tmp/import-linter"
+
+quality: format fix dead-code type-check layer-check test
 	@echo "✓ All quality checks passed!"
 
 clean:
