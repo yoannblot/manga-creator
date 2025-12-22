@@ -4,13 +4,13 @@ import sys
 from dataclasses import dataclass
 from typing import final
 
-from application.chapter.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
+from application.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
 from infrastructure.di.container import Container
 
 
 @dataclass(frozen=True)
 @final
-class GetMissingPagesCommand:
+class GetMissingPagesConsoleCommand:
     """CLI command to retrieve missing pages in a manga chapter."""
 
     handler: GetMissingPagesQueryHandler
@@ -33,5 +33,5 @@ class GetMissingPagesCommand:
 if __name__ == '__main__':
     container = Container()
     handler = container.get_missing_pages_query_handler()
-    command = GetMissingPagesCommand(handler)
+    command = GetMissingPagesConsoleCommand(handler)
     command(sys.argv)

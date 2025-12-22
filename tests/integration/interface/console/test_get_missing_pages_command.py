@@ -4,17 +4,17 @@ from typing import final
 
 import pytest
 
-from interface.console.get_missing_pages_command import GetMissingPagesCommand
+from interface.console.get_missing_pages_command import GetMissingPagesConsoleCommand
 from tests.di.test_container import TestContainer
 
 
 @final
-class TestGetMissingPagesCommand:
-    sut: GetMissingPagesCommand
+class TestGetMissingPagesConsoleCommand:
+    sut: GetMissingPagesConsoleCommand
 
     def setup_method(self) -> None:
         container = TestContainer()
-        self.sut = GetMissingPagesCommand(container.get_missing_pages_query_handler())
+        self.sut = GetMissingPagesConsoleCommand(container.get_missing_pages_query_handler())
 
     def test_it_exits_when_path_is_not_given(self, capsys: pytest.CaptureFixture[str]) -> None:
         with pytest.raises(SystemExit) as exc_info:

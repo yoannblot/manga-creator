@@ -1,6 +1,6 @@
 from typing import final
 
-from application.chapter.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
+from application.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
 from tests.test_doubles import FakeMangaChapterRepository
 
 

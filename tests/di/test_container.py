@@ -2,8 +2,10 @@
 
 from dependency_injector import containers, providers
 
-from application.chapter.get_missing_pages import GetMissingPagesQueryHandler
-from tests.test_doubles import FakeMangaChapterRepository
+from application.extract_pages_from_archive import ExtractPagesFromArchiveCommandHandler
+from application.get_missing_pages import GetMissingPagesQueryHandler
+from domain.archive_extractor_strategy import ArchiveExtractorStrategy
+from tests.test_doubles import FakeArchiveExtractorRepository, FakeMangaChapterRepository
 
 
 class TestContainer(containers.DeclarativeContainer):
@@ -18,9 +20,13 @@ class TestContainer(containers.DeclarativeContainer):
 
     # Infrastructure Layer - Test doubles
     manga_chapter_repository = providers.Singleton(FakeMangaChapterRepository)
+    archive_extractor_strategy = ArchiveExtractorStrategy([FakeArchiveExtractorRepository()])
 
-    # Application Layer - Query handlers (same as production)
+    # Application Layer - Query handlers
     get_missing_pages_query_handler = providers.Factory(
         GetMissingPagesQueryHandler,
         repository=manga_chapter_repository,
     )
+
+    # Application Layer - Command handlers
+    extract_pages_command_handler = providers.Factory(ExtractPagesFromArchiveCommandHandler, archive_extractor_strategy)

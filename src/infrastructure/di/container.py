@@ -2,7 +2,9 @@
 
 from dependency_injector import containers, providers
 
-from application.chapter.get_missing_pages import GetMissingPagesQueryHandler
+from application.extract_pages_from_archive import ExtractPagesFromArchiveCommandHandler
+from application.get_missing_pages import GetMissingPagesQueryHandler
+from domain.archive_extractor_strategy import ArchiveExtractorStrategy
 from infrastructure.file_manga_chapter_repository import FileMangaChapterRepository
 
 
@@ -20,4 +22,9 @@ class Container(containers.DeclarativeContainer):
     get_missing_pages_query_handler = providers.Factory(
         GetMissingPagesQueryHandler,
         repository=manga_chapter_repository,
+    )
+
+    # Application Layer - Command handlers
+    extract_pages_command_handler = providers.Factory(
+        ExtractPagesFromArchiveCommandHandler, ArchiveExtractorStrategy([])
     )
