@@ -1,0 +1,4 @@
+[tool.vulture]
+paths = ["src", "console.py", "config_di.py"]
+ignore_names = ["*ConsoleCommand"]
+min_confidence = 60

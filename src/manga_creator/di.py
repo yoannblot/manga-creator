@@ -7,6 +7,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, TypeVar
 
+from manga_creator.interface.console.common.console_command import ConsoleCommand
+
 T = TypeVar('T')
 
 
@@ -73,6 +75,14 @@ class DIContainer:
 
             if len(implementations) == 1:
                 self.bind(interface, implementations[0])
+
+    def get_all_console_commands(self) -> list[ConsoleCommand]:
+        """Get all bound classes that implement the ConsoleCommand protocol.
+
+        Returns:
+            List of classes that implement ConsoleCommand.
+        """
+        return [dependency for dependency in self._bindings if isinstance(dependency, ConsoleCommand)]
 
     def _create_instance(self, impl_type: type[T] | Any) -> T:
         """Create an instance by resolving its dependencies.

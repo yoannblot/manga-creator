@@ -24,4 +24,6 @@ COPY tests tests
 COPY quality-tools quality-tools
 COPY Makefile .
 
+ENV PYTHONPATH=/app/src
+
 CMD ["bash"]

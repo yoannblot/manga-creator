@@ -3,7 +3,10 @@
 from dataclasses import dataclass
 from typing import final
 
-from manga_creator.domain.archive_extractor_repository import ArchiveExtractorRepository, ExtractedImage
+from manga_creator.domain.archive_extractor_repository import (
+    ArchiveExtractorRepository,
+    ExtractedImage,
+)
 
 
 @dataclass(frozen=True)

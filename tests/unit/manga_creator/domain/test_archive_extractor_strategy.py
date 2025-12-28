@@ -2,7 +2,10 @@ from typing import final
 
 import pytest
 
-from manga_creator.domain.archive_extractor_strategy import ArchiveExtractorStrategy, UnknownArchiveTypeError
+from manga_creator.domain.archive_extractor_strategy import (
+    ArchiveExtractorStrategy,
+    UnknownArchiveTypeError,
+)
 from tests.test_doubles import FAKE_ARCHIVE_PREFIX, FakeArchiveExtractorRepository
 
 

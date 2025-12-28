@@ -1,0 +1,1 @@
+"""Common console configuration."""

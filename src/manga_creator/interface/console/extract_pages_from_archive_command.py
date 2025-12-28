@@ -2,23 +2,22 @@
 
 import sys
 from dataclasses import dataclass
-from typing import Final, final, override
+from typing import override
 
 from manga_creator.application.extract_pages_from_archive import (
     ExtractPagesFromArchiveCommand,
     ExtractPagesFromArchiveCommandHandler,
 )
 from manga_creator.domain.archive_extractor_strategy import UnknownArchiveTypeError
-from manga_creator.interface.common.console_command import ConsoleCommand
+from manga_creator.interface.console.common.console_command import ConsoleCommand, console
 
 
 @dataclass(frozen=True)
-@final
+@console('extract-pages')
 class ExtractPagesFromArchiveConsoleCommand(ConsoleCommand):
     """CLI command to extract pages from a Manga archive file."""
 
-    handler: Final[ExtractPagesFromArchiveCommandHandler]
-    name: str = 'extract-pages'
+    handler: ExtractPagesFromArchiveCommandHandler
 
     @override
     def __call__(self, arguments: list[str]) -> None:

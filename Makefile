@@ -32,10 +32,10 @@ type-check:
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/integration-tests.json tests/integration/
 
 dead-code:
-	$(DOCKER_RUN) vulture src/ console.py config_di.py
+	$(DOCKER_RUN) vulture --config quality-tools/vulture/pyproject.toml
 
 layer-check:
-	$(DOCKER_RUN) bash -c "cd /app && PYTHONPATH=/app/src lint-imports --config quality-tools/import-linter/pyproject.toml --cache-dir /tmp/import-linter"
+	$(DOCKER_RUN) lint-imports --config quality-tools/import-linter/pyproject.toml --cache-dir /tmp/import-linter
 
 quality: format fix dead-code type-check layer-check test
 	@echo "✓ All quality checks passed!"

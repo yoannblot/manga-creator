@@ -4,7 +4,9 @@ from typing import final
 
 import pytest
 
-from manga_creator.interface.console.get_missing_pages_command import GetMissingPagesConsoleCommand
+from manga_creator.interface.console.get_missing_pages_command import (
+    GetMissingPagesConsoleCommand,
+)
 from tests.di import create_test_container
 
 
@@ -15,6 +17,9 @@ class TestGetMissingPagesConsoleCommand:
     def setup_method(self) -> None:
         container = create_test_container()
         self.sut = container.get(GetMissingPagesConsoleCommand)
+
+    def test_it_returns_right_console_name(self) -> None:
+        assert GetMissingPagesConsoleCommand.name == 'missing-pages'
 
     def test_it_exits_when_path_is_not_given(self, capsys: pytest.CaptureFixture[str]) -> None:
         with pytest.raises(SystemExit) as exc_info:

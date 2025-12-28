@@ -1,26 +1,22 @@
 """CLI command for retrieving missing pages in a manga chapter."""
 
 import sys
-from typing import final, override
+from dataclasses import dataclass
+from typing import override
 
-from manga_creator.application.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
-from manga_creator.interface.common.console_command import ConsoleCommand
+from manga_creator.application.get_missing_pages import (
+    GetMissingPagesQuery,
+    GetMissingPagesQueryHandler,
+)
+from manga_creator.interface.console.common.console_command import ConsoleCommand, console
 
 
-@final
+@dataclass(frozen=True)
+@console('missing-pages')
 class GetMissingPagesConsoleCommand(ConsoleCommand):
     """CLI command to retrieve missing pages in a manga chapter."""
 
     handler: GetMissingPagesQueryHandler
-    name: str = 'missing-pages'
-
-    def __init__(self, handler: GetMissingPagesQueryHandler) -> None:
-        """Initialize the command with a query handler.
-
-        Args:
-            handler: The query handler for retrieving missing pages.
-        """
-        self.handler = handler
 
     @override
     def __call__(self, arguments: list[str]) -> None:

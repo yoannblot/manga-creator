@@ -79,6 +79,7 @@ Infrastructure Layer (Database, Repositories, External Services)
 Immutable objects representing domain concepts without identity:
 ```python
 @dataclass(frozen=True)
+@final
 class MangaPage:
     """Immutable value object for manga page identification."""
     filename: str

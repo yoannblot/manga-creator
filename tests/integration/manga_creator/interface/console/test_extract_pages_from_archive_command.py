@@ -3,7 +3,9 @@ from typing import final
 
 import pytest
 
-from manga_creator.interface.console.extract_pages_from_archive_command import ExtractPagesFromArchiveConsoleCommand
+from manga_creator.interface.console.extract_pages_from_archive_command import (
+    ExtractPagesFromArchiveConsoleCommand,
+)
 from tests.di import create_test_container
 from tests.test_doubles import FAKE_ARCHIVE_PREFIX
 
@@ -25,6 +27,9 @@ class TestExtractPagesFromArchiveConsoleCommand:
     def setup_method(self) -> None:
         container = create_test_container()
         self.sut = container.get(ExtractPagesFromArchiveConsoleCommand)
+
+    def test_it_returns_right_console_name(self) -> None:
+        assert ExtractPagesFromArchiveConsoleCommand.name == 'extract-pages'
 
     def test_it_exits_when_path_is_not_given(self, capsys: pytest.CaptureFixture[str]) -> None:
         with pytest.raises(SystemExit) as exc_info:

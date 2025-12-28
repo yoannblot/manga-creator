@@ -1,7 +1,10 @@
 from pathlib import Path
 from typing import final, override
 
-from manga_creator.domain.archive_extractor_repository import ArchiveExtractorRepository, ExtractedImage
+from manga_creator.domain.archive_extractor_repository import (
+    ArchiveExtractorRepository,
+    ExtractedImage,
+)
 from manga_creator.domain.manga_chapter_repository import MangaChapterRepository
 from manga_creator.domain.manga_page import MangaPage
 

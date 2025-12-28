@@ -1,13 +1,24 @@
 """Production DI container configuration."""
 
-from manga_creator.application.extract_pages_from_archive import ExtractPagesFromArchiveCommandHandler
+from manga_creator.application.extract_pages_from_archive import (
+    ExtractPagesFromArchiveCommandHandler,
+)
 from manga_creator.application.get_missing_pages import GetMissingPagesQueryHandler
 from manga_creator.di import DIContainer
 from manga_creator.domain.archive_extractor_strategy import ArchiveExtractorStrategy
 from manga_creator.domain.file_repository import FileRepository
 from manga_creator.domain.manga_chapter_repository import MangaChapterRepository
-from manga_creator.infrastructure.file_manga_chapter_repository import FileMangaChapterRepository
+from manga_creator.infrastructure.file_manga_chapter_repository import (
+    FileMangaChapterRepository,
+)
 from manga_creator.infrastructure.path_file_repository import PathFileRepository
+from manga_creator.interface.console.common.console_command import Console
+from manga_creator.interface.console.extract_pages_from_archive_command import (
+    ExtractPagesFromArchiveConsoleCommand,
+)
+from manga_creator.interface.console.get_missing_pages_command import (
+    GetMissingPagesConsoleCommand,
+)
 
 
 def create_production_container() -> DIContainer:
@@ -19,7 +30,7 @@ def create_production_container() -> DIContainer:
     container = DIContainer()
 
     # Auto-discover and bind all implementations
-    container.auto_bind('manga_creator')
+    container.auto_bind("manga_creator")
 
     # Explicit bindings for interfaces -> implementations
     container.bind(MangaChapterRepository, FileMangaChapterRepository)
@@ -33,7 +44,9 @@ def create_production_container() -> DIContainer:
     # Bind handlers using factories that resolve their dependencies
     container.bind(
         GetMissingPagesQueryHandler,
-        lambda: GetMissingPagesQueryHandler(repository=container.get(MangaChapterRepository)),
+        lambda: GetMissingPagesQueryHandler(
+            repository=container.get(MangaChapterRepository)
+        ),
     )
 
     container.bind(
@@ -43,5 +56,25 @@ def create_production_container() -> DIContainer:
             file_repository=container.get(FileRepository),
         ),
     )
+
+    # Bind console commands with their dependencies
+    container.bind(
+        GetMissingPagesConsoleCommand,
+        lambda: GetMissingPagesConsoleCommand(
+            handler=container.get(GetMissingPagesQueryHandler)
+        ),
+    )
+
+    container.bind(
+        ExtractPagesFromArchiveConsoleCommand,
+        lambda: ExtractPagesFromArchiveConsoleCommand(
+            handler=container.get(ExtractPagesFromArchiveCommandHandler)
+        ),
+    )
+
+    console_commands = [
+        container.get(command_class) for command_class in container.get_all_console_commands()
+    ]
+    container.bind(Console, lambda: Console(commands=console_commands))
 
     return container

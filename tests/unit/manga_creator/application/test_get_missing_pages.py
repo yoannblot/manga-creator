@@ -1,6 +1,9 @@
 from typing import final
 
-from manga_creator.application.get_missing_pages import GetMissingPagesQuery, GetMissingPagesQueryHandler
+from manga_creator.application.get_missing_pages import (
+    GetMissingPagesQuery,
+    GetMissingPagesQueryHandler,
+)
 from tests.test_doubles import FakeMangaChapterRepository
 
 
