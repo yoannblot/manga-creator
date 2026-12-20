@@ -1,17 +1,27 @@
 """Production DI container configuration."""
 
+from manga_creator.application.build_volume import BuildVolumeCommandHandler
 from manga_creator.application.extract_pages_from_archive import (
     ExtractPagesFromArchiveCommandHandler,
 )
 from manga_creator.application.get_missing_pages import GetMissingPagesQueryHandler
 from manga_creator.di import DIContainer
 from manga_creator.domain.archive_extractor_strategy import ArchiveExtractorStrategy
+from manga_creator.domain.chapter_source import ChapterSource
 from manga_creator.domain.file_repository import FileRepository
 from manga_creator.domain.manga_chapter_repository import MangaChapterRepository
+from manga_creator.domain.volume_exporter import VolumeExporter
+from manga_creator.infrastructure.cbz_volume_exporter import CbzVolumeExporter
+from manga_creator.infrastructure.directory_chapter_source import (
+    DirectoryChapterSource,
+)
 from manga_creator.infrastructure.file_manga_chapter_repository import (
     FileMangaChapterRepository,
 )
 from manga_creator.infrastructure.path_file_repository import PathFileRepository
+from manga_creator.interface.console.build_volume_command import (
+    BuildVolumeConsoleCommand,
+)
 from manga_creator.interface.console.common.console_command import Console
 from manga_creator.interface.console.extract_pages_from_archive_command import (
     ExtractPagesFromArchiveConsoleCommand,
@@ -35,6 +45,8 @@ def create_production_container() -> DIContainer:
     # Explicit bindings for interfaces -> implementations
     container.bind(MangaChapterRepository, FileMangaChapterRepository)
     container.bind(FileRepository, PathFileRepository)
+    container.bind(ChapterSource, DirectoryChapterSource)
+    container.bind(VolumeExporter, CbzVolumeExporter)
 
     # Explicit binding for complex cases that auto-binding can't handle
     # ArchiveExtractorStrategy with empty repository list (implementations come later)
@@ -57,6 +69,14 @@ def create_production_container() -> DIContainer:
         ),
     )
 
+    container.bind(
+        BuildVolumeCommandHandler,
+        lambda: BuildVolumeCommandHandler(
+            source=container.get(ChapterSource),
+            exporter=container.get(VolumeExporter),
+        ),
+    )
+
     # Bind console commands with their dependencies
     container.bind(
         GetMissingPagesConsoleCommand,
@@ -69,6 +89,13 @@ def create_production_container() -> DIContainer:
         ExtractPagesFromArchiveConsoleCommand,
         lambda: ExtractPagesFromArchiveConsoleCommand(
             handler=container.get(ExtractPagesFromArchiveCommandHandler)
+        ),
+    )
+
+    container.bind(
+        BuildVolumeConsoleCommand,
+        lambda: BuildVolumeConsoleCommand(
+            handler=container.get(BuildVolumeCommandHandler)
         ),
     )
 

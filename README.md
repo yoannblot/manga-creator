@@ -5,6 +5,7 @@ A Domain-Driven Design (DDD) Python application for managing manga chapters and 
 ## Features
 
 - **Missing Pages Detection**: Scan manga chapters to identify missing page numbers
+- **Volume Building**: Turn a directory of scanned chapters into a CBZ file readable on a Kobo
 - **Chapter Management**: Process and validate manga chapter structure
 - **CLI Interface**: Command-line tools for manga operations
 - **Strict Type Safety**: 100% type coverage with Pyright strict mode
@@ -114,6 +115,26 @@ make -j4 check  # All read-only checks in parallel (what the CI runs)
 ```
 
 See the [Makefile](Makefile) for all available commands.
+
+### Build a volume
+
+Put one sub-directory per chapter; directory and file names must end with their number:
+
+```
+~/Mangas/Dr. Stone 1/
+├── Chapitre 1/001.jpg, 002.jpg…
+└── Chapitre 2/001.jpg, 002.jpg…
+```
+
+```bash
+docker compose run --rm -v ~/Mangas:/data app python console.py build-volume "Dr. Stone" 1 "/data/Dr. Stone 1" /data/ebooks
+```
+
+This writes `~/Mangas/ebooks/Dr. Stone - Tome 01.cbz`. Nothing is written if a chapter or a page is missing.
+Accepted images: jpg, jpeg, png, webp.
+
+To support another storage or e-book format, implement the `ChapterSource` or `VolumeExporter` port
+and bind it in `config_di.py`.
 
 ## Architecture Details
 
