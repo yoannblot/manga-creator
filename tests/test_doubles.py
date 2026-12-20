@@ -37,5 +37,5 @@ class FakeArchiveExtractorRepository(ArchiveExtractorRepository):
 
     @override
     def extract_images(self, archive_path: str) -> list[ExtractedImage]:
-        amount: int = int(archive_path.replace(FAKE_ARCHIVE_PREFIX, ''))
+        amount: int = int(Path(archive_path.removeprefix(FAKE_ARCHIVE_PREFIX)).stem)
         return [ExtractedImage(b'', count + 1) for count in range(amount)]

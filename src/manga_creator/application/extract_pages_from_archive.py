@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from os.path import splitext
 from typing import TYPE_CHECKING, final, override
 
 from manga_creator.application.common.command import Command, CommandHandler
@@ -42,7 +43,8 @@ class ExtractPagesFromArchiveCommandHandler(CommandHandler[ExtractPagesFromArchi
         images: list[ExtractedImage] = self.strategy.extract(command.archive_path)
         print(f'{len(images)} images extracted from {command.archive_path}')
 
-        self.file_repository.create_directory(command.archive_path)
+        output_directory, _ = splitext(command.archive_path)
+        self.file_repository.create_directory(output_directory)
         for image in images:
-            image_path = f'{command.archive_path}/{image.file_name()}'
+            image_path = f'{output_directory}/{image.file_name()}'
             self.file_repository.create_file(image_path, image.image_bytes)

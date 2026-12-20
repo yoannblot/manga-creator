@@ -42,12 +42,12 @@ class TestExtractPagesFromArchiveConsoleCommand:
         assert exc_info.value.code == 1
 
     def test_it_extracts_one_page(self) -> None:
-        self.sut(['python', 'command', (FAKE_ARCHIVE_PREFIX + '1')])
+        self.sut(['python', 'command', (FAKE_ARCHIVE_PREFIX + '1.cbz')])
         image_path = Path(f'{FAKE_ARCHIVE_PREFIX}1/001.jpg')
         assert image_path.is_file()
 
     def test_it_extracts_many_pages(self) -> None:
-        self.sut(['python', 'command', (FAKE_ARCHIVE_PREFIX + '3')])
+        self.sut(['python', 'command', (FAKE_ARCHIVE_PREFIX + '3.cbz')])
         for page in range(1, 3):
             image_path = Path(f'{FAKE_ARCHIVE_PREFIX}3/00{page}.jpg')
             assert image_path.is_file()
