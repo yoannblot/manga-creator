@@ -134,41 +134,25 @@ CLI commands in `src/interface/console/` follow a dependency injection pattern:
 
 ### Command Structure
 
+See `src/manga_creator/interface/console/build_volume_command.py`:
+
 ```python
-from dataclasses import dataclass
-from typing import final
-
-from application.chapter.get_missing_pages import GetMissingPagesQueryHandler
-
 @dataclass(frozen=True)
-@final
-class GetMissingPagesCommand:
-    """CLI command to retrieve missing pages in a manga chapter."""
+@console('build-volume')
+class BuildVolumeConsoleCommand(ConsoleCommand):
+    """CLI command to build a manga volume from a directory of chapters."""
 
-    handler: GetMissingPagesQueryHandler
+    handler: BuildVolumeCommandHandler
 
+    @override
     def __call__(self, arguments: list[str]) -> None:
-        """Execute the missing pages command with directory path from CLI arguments."""
-        if len(arguments) < 2:
-            print('Usage: python src/interface/console/get_missing_pages_command.py <directory_path>')
+        if len(arguments) != 6 or not arguments[3].isdecimal():
+            print('Usage: ...')
             sys.exit(1)
-
-        directory_path: str = arguments[1]
-        response = self.handler.handle(GetMissingPagesQuery(directory_path))
-
-        if not response.missing_pages:
-            print('chapter complete')
-        else:
-            pages_str = ', '.join(str(page) for page in response.missing_pages)
-            print(f'chapter is missing pages: {pages_str}')
-
-
-if __name__ == '__main__':
-    # Wire up dependencies at entry point
-    handler = GetMissingPagesQueryHandler(FileMangaChapterRepository())
-    command = GetMissingPagesCommand(handler)
-    command(sys.argv)
+        ...
 ```
+
+Dependencies are wired in `config_di.py`; run with `python console.py build-volume ...`.
 
 ### Key Patterns
 
@@ -189,90 +173,12 @@ if __name__ == '__main__':
 
 ## Testing CLI Commands
 
-### Capturing Standard Output
+See `tests/integration/manga_creator/interface/console/test_build_volume_command.py`.
 
-Use pytest's `capsys` fixture to assert on printed output:
-
-```python
-def test_it_prints_chapter_complete(self, capsys: pytest.CaptureFixture[str]) -> None:
-    self.sut(['get_missing_pages_command', 'fake_path'])
-    captured = capsys.readouterr()
-    assert 'chapter complete' in captured.out
-```
-
-**Key points:**
-- `capsys: pytest.CaptureFixture[str]` - Type hint for pytest fixture
-- `capsys.readouterr()` - Returns object with `.out` and `.err` attributes
-- `.out` contains stdout, `.err` contains stderr
-
-### Testing Exit Codes
-
-Use `pytest.raises(SystemExit)` to test exit behavior:
-
-```python
-def test_it_exits_when_path_is_not_given(self, capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit) as exc_info:
-        self.sut(['get_missing_pages_command'])
-
-    assert exc_info.value.code == 1
-```
-
-**Important:** Keep the `with` block minimal - only the code that raises the exception. Assertions go **outside** the block.
-
-### Complete Command Test Example
-
-```python
-from typing import final
-
-import pytest
-
-from application.chapter.get_missing_pages import GetMissingPagesQueryHandler
-from interface.console.get_missing_pages_command import GetMissingPagesCommand
-from tests.test_doubles import FakeMangaChapterRepository
-
-
-@final
-class TestGetMissingPagesCommand:
-    sut: GetMissingPagesCommand
-
-    def setup_method(self) -> None:
-        # Inject test double repository
-        self.sut = GetMissingPagesCommand(GetMissingPagesQueryHandler(FakeMangaChapterRepository()))
-
-    def test_it_exits_when_path_is_not_given(self, capsys: pytest.CaptureFixture[str]) -> None:
-        with pytest.raises(SystemExit) as exc_info:
-            self.sut(['get_missing_pages_command'])
-        assert exc_info.value.code == 1
-
-    def test_it_prints_chapter_complete(self, capsys: pytest.CaptureFixture[str]) -> None:
-        self.sut(['get_missing_pages_command', 'fake_path'])
-        captured = capsys.readouterr()
-        assert 'chapter complete' in captured.out
-
-    def test_it_prints_missing_pages(self, capsys: pytest.CaptureFixture[str]) -> None:
-        self.sut(['get_missing_pages_command', 'missing-1'])
-        captured = capsys.readouterr()
-        assert 'chapter is missing pages: 1' in captured.out
-```
-
-### Test Doubles
-
-Use **fakes** (working implementations with test data) not mocks:
-
-```python
-class FakeMangaChapterRepository(MangaChapterRepository):
-    """Working repository with hardcoded test data."""
-
-    def get_chapter_number(self, directory_path: str) -> int:
-        if directory_path == 'missing-1':
-            return 1
-        raise InvalidChapterNumberException(f"Unknown directory: {directory_path}")
-
-    def get_pages(self, directory_path: str) -> list[MangaPage]:
-        if directory_path == 'missing-1':
-            return [MangaPage('2.jpg')]  # Missing page 1
-        return []
-```
+- Capture output with `capsys: pytest.CaptureFixture[str]`, then `capsys.readouterr().out`
+- Test exit codes with `pytest.raises(SystemExit) as exc_info`, then `assert exc_info.value.code == 1`
+- Keep the `with` block minimal: only the code that raises. Assertions go **outside** the block
+- Prefer real files in `tmp_path`, or **fakes** (`tests/test_doubles.py`), over mocks
 
 ## Important Notes
 

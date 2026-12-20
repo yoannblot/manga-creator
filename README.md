@@ -1,11 +1,10 @@
 # Manga Creator
 
-A Domain-Driven Design (DDD) Python application for managing manga chapters and identifying missing pages. This project demonstrates clean architecture principles with a strict layered design and comprehensive type safety.
+A Domain-Driven Design (DDD) Python application for building manga volumes from scanned chapters. This project demonstrates clean architecture principles with a strict layered design and comprehensive type safety.
 
 ## Features
 
-- **Missing Pages Detection**: Scan manga chapters to identify missing page numbers
-- **Volume Building**: Turn a directory of scanned chapters into a CBZ file readable on a Kobo
+- **Volume Building**: Turn a directory of scanned chapters into a CBZ file readable on a Kobo, refusing it if a page or a chapter is missing
 - **Chapter Management**: Process and validate manga chapter structure
 - **CLI Interface**: Command-line tools for manga operations
 - **Strict Type Safety**: 100% type coverage with Pyright strict mode
@@ -32,27 +31,30 @@ src/
     ├── domain/                          # Business logic (core - zero external dependencies)
     │   ├── manga_page.py               # MangaPage value object for page identification
     │   ├── manga_chapter.py            # MangaChapter domain entity
-    │   ├── manga_chapter_repository.py # Repository interface (domain contract)
+    │   ├── manga_volume.py             # MangaVolume and its completeness check
+    │   ├── page_image.py               # Image of a page
+    │   ├── chapter_source.py           # Port: where chapters are read from
+    │   ├── volume_exporter.py          # Port: how a volume is written
     │   ├── archive_extractor_repository.py  # Archive extraction interface
     │   ├── archive_extractor_strategy.py    # Strategy for archive extraction
     │   ├── file_repository.py          # File handling interface
     │   └── __init__.py
     ├── application/                     # Use cases and orchestration
     │   ├── common/
-    │   │   ├── command.py              # Command base class (CQRS pattern)
-    │   │   └── query.py                # Query base class (CQRS pattern)
-    │   ├── get_missing_pages.py        # Query handler for finding missing pages
+    │   │   └── command.py              # Command base class (CQRS pattern)
+    │   ├── build_volume.py             # Command handler building a volume
     │   ├── extract_pages_from_archive.py   # Command handler for archive extraction
     │   └── __init__.py
     ├── infrastructure/                  # Implementations and external services
     │   ├── di/
     │   │   └── container.py            # Dependency injection container
-    │   ├── file_manga_chapter_repository.py  # File-based chapter repository
+    │   ├── directory_chapter_source.py # ChapterSource: one sub-directory per chapter
+    │   ├── cbz_volume_exporter.py      # VolumeExporter: CBZ file
     │   ├── path_file_repository.py     # File path repository implementation
     │   └── __init__.py
     ├── interface/                       # CLI and user-facing layer
     │   ├── console/
-    │   │   ├── get_missing_pages_command.py        # CLI command for missing pages
+    │   │   ├── build_volume_command.py  # CLI command to build a volume
     │   │   └── extract_pages_from_archive_command.py   # CLI command for extraction
     │   └── __init__.py
     └── __init__.py
@@ -142,16 +144,7 @@ and bind it in `config_di.py`.
 
 Pure business logic with **zero external dependencies**:
 
-- **MangaPage**: Value object for identifying pages by filename
-  ```python
-  @dataclass(frozen=True)
-  class MangaPage:
-      filename: str
-
-      def number(self) -> int:
-          """Extract page number from filename."""
-  ```
-
+- **MangaPage**: Value object identifying a page by its number
 - **MangaChapter**: Domain entity representing a complete chapter
   - Validates page sequences
   - Identifies missing pages
@@ -159,31 +152,23 @@ Pure business logic with **zero external dependencies**:
 
 ### Application Layer (`src/application/`)
 
-Orchestrates domain logic using CQRS query pattern:
+Orchestrates domain logic, following CQRS:
 
-- **GetMissingPagesQuery**: Request object defining the operation
-- **GetMissingPagesQueryHandler**: Use case handler that:
-  - Accepts a directory path
-  - Loads the chapter via repository interface
-  - Returns missing page numbers
+- **BuildVolumeCommandHandler**: reads chapters from a `ChapterSource`, checks that the volume is complete,
+  then hands it to a `VolumeExporter`
 
 ### Infrastructure Layer (`src/infrastructure/`)
 
 Concrete implementations of domain contracts:
 
-- **FileMangaChapterRepository**: File-based chapter loader
-  - Reads directory contents
-  - Creates MangaPage objects from filenames
-  - Satisfies the domain repository interface
+- **DirectoryChapterSource**: reads one sub-directory per chapter, rejects ambiguous names
+- **CbzVolumeExporter**: writes a CBZ file
 
 ### Interface Layer (`src/interface/`)
 
 CLI commands that delegate to application layer:
 
-- **GetMissingPagesCommand**: Command class with dependency injection
-  - Receives handler via constructor
-  - Parses CLI arguments
-  - Displays results to user
+- **BuildVolumeConsoleCommand**: parses arguments, prints the result or the problems found
 
 ## Testing
 

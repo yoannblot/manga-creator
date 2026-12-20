@@ -4,19 +4,14 @@ from manga_creator.application.build_volume import BuildVolumeCommandHandler
 from manga_creator.application.extract_pages_from_archive import (
     ExtractPagesFromArchiveCommandHandler,
 )
-from manga_creator.application.get_missing_pages import GetMissingPagesQueryHandler
 from manga_creator.di import DIContainer
 from manga_creator.domain.archive_extractor_strategy import ArchiveExtractorStrategy
 from manga_creator.domain.chapter_source import ChapterSource
 from manga_creator.domain.file_repository import FileRepository
-from manga_creator.domain.manga_chapter_repository import MangaChapterRepository
 from manga_creator.domain.volume_exporter import VolumeExporter
 from manga_creator.infrastructure.cbz_volume_exporter import CbzVolumeExporter
 from manga_creator.infrastructure.directory_chapter_source import (
     DirectoryChapterSource,
-)
-from manga_creator.infrastructure.file_manga_chapter_repository import (
-    FileMangaChapterRepository,
 )
 from manga_creator.infrastructure.path_file_repository import PathFileRepository
 from manga_creator.interface.console.build_volume_command import (
@@ -25,9 +20,6 @@ from manga_creator.interface.console.build_volume_command import (
 from manga_creator.interface.console.common.console_command import Console
 from manga_creator.interface.console.extract_pages_from_archive_command import (
     ExtractPagesFromArchiveConsoleCommand,
-)
-from manga_creator.interface.console.get_missing_pages_command import (
-    GetMissingPagesConsoleCommand,
 )
 
 
@@ -43,7 +35,6 @@ def create_production_container() -> DIContainer:
     container.auto_bind("manga_creator")
 
     # Explicit bindings for interfaces -> implementations
-    container.bind(MangaChapterRepository, FileMangaChapterRepository)
     container.bind(FileRepository, PathFileRepository)
     container.bind(ChapterSource, DirectoryChapterSource)
     container.bind(VolumeExporter, CbzVolumeExporter)
@@ -54,13 +45,6 @@ def create_production_container() -> DIContainer:
     container.bind(ArchiveExtractorStrategy, lambda: empty_strategy)
 
     # Bind handlers using factories that resolve their dependencies
-    container.bind(
-        GetMissingPagesQueryHandler,
-        lambda: GetMissingPagesQueryHandler(
-            repository=container.get(MangaChapterRepository)
-        ),
-    )
-
     container.bind(
         ExtractPagesFromArchiveCommandHandler,
         lambda: ExtractPagesFromArchiveCommandHandler(
@@ -78,13 +62,6 @@ def create_production_container() -> DIContainer:
     )
 
     # Bind console commands with their dependencies
-    container.bind(
-        GetMissingPagesConsoleCommand,
-        lambda: GetMissingPagesConsoleCommand(
-            handler=container.get(GetMissingPagesQueryHandler)
-        ),
-    )
-
     container.bind(
         ExtractPagesFromArchiveConsoleCommand,
         lambda: ExtractPagesFromArchiveConsoleCommand(

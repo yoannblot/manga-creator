@@ -31,10 +31,6 @@ class MangaChapter:
         Returns:
             list[int]: A list of missing page numbers, empty if chapter is
                 complete or total_pages is 0.
-
-        Raises:
-            InvalidFileNameException: If any page has an invalid filename
-                that cannot be parsed as an integer.
         """
         expected_page_numbers: list[int] = list(range(1, self._get_max_page_number() + 1))
         available_page_numbers: list[int] = sorted(page.number for page in self.pages)
