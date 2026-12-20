@@ -27,3 +27,7 @@ class PageImage:
         Chapters take 4 digits because long series go past chapter 1000.
         """
         return f'{self.chapter_number:04d}-{self.page_number:03d}.{self.extension}'
+
+    def path_in_volume(self) -> str:
+        """Get the path of the page in a volume directory, such as '1066/002.jpg'."""
+        return f'{self.chapter_number}/{self.page_number:03d}.{self.extension}'

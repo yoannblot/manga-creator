@@ -5,6 +5,7 @@ A Domain-Driven Design (DDD) Python application for building manga volumes from 
 ## Features
 
 - **Volume Building**: Turn a directory of scanned chapters into a CBZ file readable on a Kobo, refusing it if a page or a chapter is missing
+- **Volume Import**: Tidy up local scans (directory or CBZ) into one verified directory, resuming where it stopped
 - **Chapter Management**: Process and validate manga chapter structure
 - **CLI Interface**: Command-line tools for manga operations
 - **Strict Type Safety**: 100% type coverage with Pyright strict mode
@@ -34,6 +35,8 @@ src/
     │   ├── manga_volume.py             # MangaVolume and its completeness check
     │   ├── page_image.py               # Image of a page
     │   ├── chapter_source.py           # Port: where chapters are read from
+    │   ├── chapter_source_strategy.py  # Strategy choosing the source from its format
+    │   ├── cover_image.py              # Cover of a volume
     │   ├── volume_exporter.py          # Port: how a volume is written
     │   ├── archive_extractor_repository.py  # Archive extraction interface
     │   ├── archive_extractor_strategy.py    # Strategy for archive extraction
@@ -43,18 +46,22 @@ src/
     │   ├── common/
     │   │   └── command.py              # Command base class (CQRS pattern)
     │   ├── build_volume.py             # Command handler building a volume
+    │   ├── import_volume.py            # Command handler importing local scans
     │   ├── extract_pages_from_archive.py   # Command handler for archive extraction
     │   └── __init__.py
     ├── infrastructure/                  # Implementations and external services
     │   ├── di/
     │   │   └── container.py            # Dependency injection container
     │   ├── directory_chapter_source.py # ChapterSource: one sub-directory per chapter
+    │   ├── cbz_chapter_source.py       # ChapterSource: CBZ archive
+    │   ├── chapter_tree.py             # Layout shared by both sources
     │   ├── cbz_volume_exporter.py      # VolumeExporter: CBZ file
     │   ├── path_file_repository.py     # File path repository implementation
     │   └── __init__.py
     ├── interface/                       # CLI and user-facing layer
     │   ├── console/
     │   │   ├── build_volume_command.py  # CLI command to build a volume
+    │   │   ├── import_volume_command.py # CLI command to import local scans
     │   │   └── extract_pages_from_archive_command.py   # CLI command for extraction
     │   └── __init__.py
     └── __init__.py
@@ -118,6 +125,26 @@ make -j4 check  # All read-only checks in parallel (what the CI runs)
 
 See the [Makefile](Makefile) for all available commands.
 
+### Import local scans
+
+```bash
+make import SOURCE=~/scans/op-106 TITLE="One Piece" VOLUME=106 OUTPUT=~/Mangas
+```
+
+`SOURCE` is a directory or a CBZ archive with one sub-directory per chapter, named as for `build-volume` below,
+and an optional `cover.jpg`. `OUTPUT` defaults to the directory containing `SOURCE`.
+
+```
+~/Mangas/One Piece - T106/
+├── one-piece-t106.json   # chapters and their number of pages
+├── cover.jpg
+└── 1066/001.jpg, 002.jpg…
+```
+
+Run it again at any time: it stops if the volume is complete (only refreshing the manifest), otherwise it only
+imports what is missing.
+Images keep their format. The result can be given to `build-volume`, which leaves the cover out.
+
 ### Build a volume
 
 Put one sub-directory per chapter; directory and file names must end with their number:
@@ -157,18 +184,22 @@ Orchestrates domain logic, following CQRS:
 - **BuildVolumeCommandHandler**: reads chapters from a `ChapterSource`, checks that the volume is complete,
   then hands it to a `VolumeExporter`
 
+- **ImportVolumeCommandHandler**: selects a `ChapterSource` with `ChapterSourceStrategy`, compares it with what is
+  already imported, then writes the missing files and the manifest of the result
+
 ### Infrastructure Layer (`src/infrastructure/`)
 
 Concrete implementations of domain contracts:
 
 - **DirectoryChapterSource**: reads one sub-directory per chapter, rejects ambiguous names
+- **CbzChapterSource**: reads the same layout from a CBZ archive
 - **CbzVolumeExporter**: writes a CBZ file
 
 ### Interface Layer (`src/interface/`)
 
 CLI commands that delegate to application layer:
 
-- **BuildVolumeConsoleCommand**: parses arguments, prints the result or the problems found
+- **ImportVolumeConsoleCommand**, **BuildVolumeConsoleCommand**: parse arguments, print the result or the problems found
 
 ## Testing
 

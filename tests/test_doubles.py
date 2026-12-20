@@ -10,6 +10,13 @@ PROJECT_ROOT = Path(__file__).parent.parent
 FAKE_ARCHIVE_PREFIX: str = str(PROJECT_ROOT / 'tmp' / 'fake-')
 
 
+def create_files(root: Path, *names: str) -> None:
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _ = path.write_bytes(name.encode())
+
+
 @final
 class FakeArchiveExtractorRepository(ArchiveExtractorRepository):
     @override

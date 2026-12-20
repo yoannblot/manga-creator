@@ -13,6 +13,9 @@ class TestPageImage:
     def test_it_has_a_file_name(self) -> None:
         assert PageImage(12, 3, 'png', b'').file_name() == '0012-003.png'
 
+    def test_it_has_a_path_in_its_volume(self) -> None:
+        assert PageImage(1066, 2, 'jpg', b'').path_in_volume() == '1066/002.jpg'
+
 
 # Outside the class: mutmut reruns tests with new instances, which Hypothesis refuses
 @settings(deadline=None)

@@ -1,9 +1,17 @@
 """Domain model for manga volumes."""
 
+import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import final, override
 
 from manga_creator.domain.manga_chapter import MangaChapter
+from manga_creator.domain.manga_page import MangaPage
+
+
+def safe_file_name(name: str) -> str:
+    """Replace the characters that file systems refuse in names."""
+    return re.sub(r'[/\\:*?"<>|]', '-', name)
 
 
 @dataclass(frozen=True)
@@ -40,6 +48,53 @@ class MangaVolume:
     def title(self) -> str:
         """Get the display title, such as 'One Piece - Tome 01'."""
         return f'{self.series} - Tome {self.number:02d}'
+
+    def directory_name(self) -> str:
+        """Get the name of the volume directory, such as 'One Piece - T106'."""
+        return safe_file_name(f'{self.series} - T{self.number:02d}')
+
+    def manifest_name(self) -> str:
+        """Get the name of the manifest file, such as 'one-piece-t106.json'."""
+        slug = '-'.join(re.findall(r'[^\W_]+', self.series.lower()))
+        return f'{slug}-t{self.number:02d}.json'
+
+    def page_count(self) -> int:
+        """Count the pages of all chapters."""
+        return sum(len(chapter.pages) for chapter in self.chapters)
+
+    def find_pages_missing_from(self, existing: Iterable[MangaChapter]) -> dict[int, list[int]]:
+        """Find the pages of this volume that a copy of it lacks.
+
+        Args:
+            existing: The chapters of the copy.
+
+        Returns:
+            Missing page numbers by chapter number, without the complete chapters.
+        """
+        existing_pages = {(chapter.number, page.number) for chapter in existing for page in chapter.pages}
+        return {
+            chapter.number: missing
+            for chapter in self.chapters
+            if (
+                missing := [
+                    page.number for page in chapter.pages if (chapter.number, page.number) not in existing_pages
+                ]
+            )
+        }
+
+    def merged_with(self, existing: Iterable[MangaChapter]) -> MangaVolume:
+        """Get this volume completed with the chapters and pages of a copy of it.
+
+        Args:
+            existing: The chapters of the copy.
+        """
+        pages: dict[int, set[int]] = {}
+        for chapter in (*self.chapters, *existing):
+            pages.setdefault(chapter.number, set()).update(page.number for page in chapter.pages)
+        chapters = tuple(
+            MangaChapter(number, [MangaPage(page) for page in sorted(pages[number])]) for number in sorted(pages)
+        )
+        return MangaVolume(self.series, self.number, chapters)
 
     def ensure_complete(self) -> None:
         """Check that no chapter and no page is missing.

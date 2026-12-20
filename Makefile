@@ -58,6 +58,21 @@ clean:
 	$(DOCKER_RUN) find . -type f -name "*.pyc" -delete
 	docker compose down --remove-orphans
 
+# make import SOURCE=~/scans/op-106 TITLE="One Piece" VOLUME=106 [OUTPUT=~/Mangas]
+# SOURCE is a directory or a CBZ archive; OUTPUT defaults to the directory containing it.
+# Both are mounted under their own path, so that messages show paths valid on the host.
+import: export IMPORT_SOURCE = $(subst ~/,$(HOME)/,$(SOURCE))
+import: export IMPORT_OUTPUT = $(subst ~/,$(HOME)/,$(OUTPUT))
+import: export IMPORT_TITLE = $(TITLE)
+import: export IMPORT_VOLUME = $(VOLUME)
+import:
+	$(if $(and $(SOURCE),$(TITLE),$(VOLUME)),,$(error Usage: make import SOURCE=<directory or cbz> TITLE=<series> VOLUME=<number> [OUTPUT=<directory>]))
+	@source=$$(realpath "$$IMPORT_SOURCE") && \
+	output=$${IMPORT_OUTPUT:-$$(dirname "$$source")} && \
+	mkdir -p "$$output" && output=$$(realpath "$$output") && \
+	docker compose run --rm -v "$$output:$$output" -v "$$source:$$source:ro" app \
+		python console.py import-volume "$$IMPORT_TITLE" "$$IMPORT_VOLUME" "$$source" "$$output"
+
 shell:
 	$(DOCKER_RUN) /bin/bash
 

@@ -4,11 +4,14 @@ from manga_creator.application.build_volume import BuildVolumeCommandHandler
 from manga_creator.application.extract_pages_from_archive import (
     ExtractPagesFromArchiveCommandHandler,
 )
+from manga_creator.application.import_volume import ImportVolumeCommandHandler
 from manga_creator.di import DIContainer
 from manga_creator.domain.archive_extractor_strategy import ArchiveExtractorStrategy
 from manga_creator.domain.chapter_source import ChapterSource
+from manga_creator.domain.chapter_source_strategy import ChapterSourceStrategy
 from manga_creator.domain.file_repository import FileRepository
 from manga_creator.domain.volume_exporter import VolumeExporter
+from manga_creator.infrastructure.cbz_chapter_source import CbzChapterSource
 from manga_creator.infrastructure.cbz_volume_exporter import CbzVolumeExporter
 from manga_creator.infrastructure.directory_chapter_source import (
     DirectoryChapterSource,
@@ -20,6 +23,9 @@ from manga_creator.interface.console.build_volume_command import (
 from manga_creator.interface.console.common.console_command import Console
 from manga_creator.interface.console.extract_pages_from_archive_command import (
     ExtractPagesFromArchiveConsoleCommand,
+)
+from manga_creator.interface.console.import_volume_command import (
+    ImportVolumeConsoleCommand,
 )
 
 
@@ -61,6 +67,15 @@ def create_production_container() -> DIContainer:
         ),
     )
 
+    container.bind(
+        ImportVolumeCommandHandler,
+        lambda: ImportVolumeCommandHandler(
+            strategy=ChapterSourceStrategy((DirectoryChapterSource(), CbzChapterSource())),
+            imported=DirectoryChapterSource(),
+            file_repository=container.get(FileRepository),
+        ),
+    )
+
     # Bind console commands with their dependencies
     container.bind(
         ExtractPagesFromArchiveConsoleCommand,
@@ -73,6 +88,13 @@ def create_production_container() -> DIContainer:
         BuildVolumeConsoleCommand,
         lambda: BuildVolumeConsoleCommand(
             handler=container.get(BuildVolumeCommandHandler)
+        ),
+    )
+
+    container.bind(
+        ImportVolumeConsoleCommand,
+        lambda: ImportVolumeConsoleCommand(
+            handler=container.get(ImportVolumeCommandHandler)
         ),
     )
 
