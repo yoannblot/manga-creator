@@ -21,7 +21,7 @@ class FileRepository(ABC):
 
     @abstractmethod
     def create_file(self, path: str, content: bytes) -> None:
-        """Create a file with the specified content at the given path.
+        """Create a file with the specified content at the given path, and its missing parent directories.
 
         Args:
             path: The file path to create.

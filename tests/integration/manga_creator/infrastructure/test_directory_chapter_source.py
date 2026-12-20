@@ -4,14 +4,9 @@ from typing import final
 import pytest
 
 from manga_creator.domain.chapter_source import UnreadableSourceError
+from manga_creator.domain.cover_image import CoverImage
 from manga_creator.infrastructure.directory_chapter_source import DirectoryChapterSource
-
-
-def create_files(root: Path, *names: str) -> None:
-    for name in names:
-        path = root / name
-        path.parent.mkdir(exist_ok=True)
-        _ = path.write_bytes(name.encode())
+from tests.test_doubles import create_files
 
 
 @final
@@ -71,3 +66,17 @@ class TestDirectoryChapterSource:
         create_files(tmp_path, first, second)
         with pytest.raises(UnreadableSourceError, match=r'^same number as (a 1|1\.jpg): /'):
             _ = self.sut.get_chapters(str(tmp_path))
+
+    def test_it_supports_directories_only(self, tmp_path: Path) -> None:
+        create_files(tmp_path, 'file.cbz')
+        assert self.sut.supports(str(tmp_path))
+        assert not self.sut.supports(str(tmp_path / 'file.cbz'))
+
+    def test_it_reads_the_first_cover(self, tmp_path: Path) -> None:
+        create_files(tmp_path, 'Back.jpg', 'Cover.TXT', 'cover.png', 'Cover.WEBP')
+        cover = self.sut.read_cover(str(tmp_path))
+        assert cover == CoverImage('webp', b'Cover.WEBP')
+
+    def test_it_has_no_cover(self, tmp_path: Path) -> None:
+        create_files(tmp_path, 'ch 1/1.jpg')
+        assert self.sut.read_cover(str(tmp_path)) is None
