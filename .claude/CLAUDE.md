@@ -121,7 +121,7 @@ Use `frozen=True` to enforce immutability. Value objects are compared by their f
 
 ## Python Version & Environment
 
-- **Python Version:** 3.14+ (specified in `Dockerfile` and `pyproject.toml`)
+- **Python Version:** 3.15+ (specified in `Dockerfile` and `pyproject.toml`)
 - **Container Runtime:** Docker with docker-compose
 - **Development Workflow:** All work happens inside container via `make shell` or `docker-compose run`
 - **Dependencies:** Managed in `pyproject.toml` as optional dev dependencies

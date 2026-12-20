@@ -13,7 +13,7 @@ A Domain-Driven Design (DDD) Python application for managing manga chapters and 
 
 ## Tech Stack
 
-- **Language:** Python 3.14+
+- **Language:** Python 3.15+
 - **Build System:** Docker & Docker Compose
 - **Testing:** pytest 9.0+
 - **Code Quality:**

@@ -1,4 +1,4 @@
-FROM python:3.14-slim AS base
+FROM python:3.15-slim AS base
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
@@ -16,6 +16,8 @@ FROM base AS dependencies
 
 COPY pyproject.toml uv.lock ./
 RUN uv pip install --no-cache -e ".[dev]"
+# Pyright downloads Node.js on first use: do it once, at build time
+RUN pyright --version
 
 FROM dependencies AS final
 

@@ -1,5 +1,5 @@
 line-length = 120
-target-version = "py313"
+target-version = "py315"
 
 [lint]
 select = [
@@ -58,6 +58,8 @@ ignore = [
     "S101",    # Use of assert (standard pytest pattern)
     "ARG001",  # Unused function argument (common in test fixtures/setup)
     "ARG002",  # Unused positional argument
+    # The DI container resolves annotations at runtime: imports must stay plain
+    "TC001", "TC002", "TC003",
 ]
 
 [lint.pydocstyle]

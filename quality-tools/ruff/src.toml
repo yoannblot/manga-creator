@@ -1,5 +1,5 @@
 line-length = 120
-target-version = "py313"
+target-version = "py315"
 
 [lint]
 select = [
@@ -46,6 +46,11 @@ select = [
     "RSE",    # flake8-raise (exception raising)
     "SLF",    # flake8-self (accessing private attributes)
     "SLOT",   # flake8-slots (optimize with __slots__)
+]
+
+ignore = [
+    # The DI container resolves annotations at runtime: imports must stay plain
+    "TC001", "TC002", "TC003",
 ]
 
 [lint.pydocstyle]
