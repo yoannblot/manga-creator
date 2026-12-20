@@ -36,11 +36,7 @@ class MangaChapter:
             InvalidFileNameException: If any page has an invalid filename
                 that cannot be parsed as an integer.
         """
-        max_page = self._get_max_page_number()
-        if max_page == 0:
-            return []
-
-        expected_page_numbers: list[int] = list(range(1, max_page + 1))
+        expected_page_numbers: list[int] = list(range(1, self._get_max_page_number() + 1))
         available_page_numbers: list[int] = sorted(page.number for page in self.pages)
 
         return [page for page in expected_page_numbers if page not in available_page_numbers]

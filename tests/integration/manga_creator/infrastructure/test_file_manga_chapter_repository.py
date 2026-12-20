@@ -55,6 +55,12 @@ class TestFileMangaChapterRepository:
             captured = capsys.readouterr()
             assert 'Invalid file name fake.jpg' in captured.out
 
+        def test_it_keeps_reading_pages_after_an_invalid_file_name(self, tmp_path: Path) -> None:
+            TestFileMangaChapterRepository.create_dummy_file(tmp_path, 'a.jpg')
+            TestFileMangaChapterRepository.create_dummy_file(tmp_path, 'b-1.jpg')
+
+            assert [page.number for page in self.sut.get_pages(str(tmp_path))] == [1]
+
         def test_get_pages_with_three_files_in_directory(self, tmp_path: Path) -> None:
             # Arrange
             TestFileMangaChapterRepository.create_dummy_file(tmp_path, '1.jpg')

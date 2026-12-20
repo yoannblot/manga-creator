@@ -17,8 +17,10 @@ make shell      # Enter container shell for interactive work
 make format     # Auto-format code with Ruff (fixes style issues)
 make lint       # Check code style with Ruff (does not fix)
 make type-check # Run Pyright strict type checking
-make quality    # Run all checks: format → type-check → test (recommended before commits)
+make quality    # Run all checks: format → fix → check (recommended before commits)
 make test       # Run test suite with pytest
+make mutation   # Mutation testing (mutmut): no surviving mutant allowed in domain/application/infrastructure
+make -j4 check  # All read-only checks in parallel (what the CI runs)
 make clean      # Remove cache files and stop containers
 ```
 

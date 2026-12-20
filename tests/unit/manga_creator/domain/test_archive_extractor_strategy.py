@@ -17,8 +17,9 @@ class TestArchiveExtractorStrategy:
         self.sut = ArchiveExtractorStrategy([FakeArchiveExtractorRepository()])
 
     def test_it_throws_an_unknown_archive_type(self):
-        with pytest.raises(UnknownArchiveTypeError):
+        with pytest.raises(UnknownArchiveTypeError) as exc_info:
             self.sut.extract('path')
+        assert exc_info.value.archive_path == 'path'
 
     def test_it_returns_an_empty_list_on_empty_repository(self):
         actual = self.sut.extract(FAKE_ARCHIVE_PREFIX + '0')

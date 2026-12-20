@@ -1,11 +1,11 @@
 
-DOCKER_RUN := docker-compose run --rm app
+DOCKER_RUN := docker compose run --rm app
 
 up:
-	docker-compose up -d
+	docker compose up -d
 
 down: clean
-	docker-compose down --remove-orphans
+	docker compose down --remove-orphans
 
 test:
 	$(DOCKER_RUN) pytest tests/ -v --randomly-seed=12345
@@ -26,6 +26,10 @@ format:
 	$(DOCKER_RUN) ruff format src/ --config quality-tools/ruff/src.toml
 	$(DOCKER_RUN) ruff format tests/ --config quality-tools/ruff/tests.toml
 
+format-check:
+	$(DOCKER_RUN) ruff format --check src/ --config quality-tools/ruff/src.toml
+	$(DOCKER_RUN) ruff format --check tests/ --config quality-tools/ruff/tests.toml
+
 type-check:
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/src.json src/
 	$(DOCKER_RUN) pyright --project quality-tools/pyright/unit-tests.json tests/unit/
@@ -35,9 +39,16 @@ dead-code:
 	$(DOCKER_RUN) vulture --config quality-tools/vulture/pyproject.toml
 
 layer-check:
-	$(DOCKER_RUN) lint-imports --config quality-tools/import-linter/pyproject.toml --cache-dir /tmp/import-linter
+	$(DOCKER_RUN) lint-imports quality-tools/import-linter/pyproject.toml --cache-dir /tmp/import-linter
 
-quality: format fix dead-code type-check layer-check test
+mutation:
+	$(DOCKER_RUN) quality-tools/mutmut/run.sh
+
+# Read-only checks, safe to run in parallel: make -j4 check
+check: lint format-check dead-code type-check layer-check test mutation
+
+quality: format fix
+	$(MAKE) -j4 check
 	@echo "✓ All quality checks passed!"
 
 clean:
@@ -45,13 +56,13 @@ clean:
 	find . -type f -name "*.pyc" -delete
 	$(DOCKER_RUN) find . -type d -name __pycache__ -exec rm -rf {} +
 	$(DOCKER_RUN) find . -type f -name "*.pyc" -delete
-	docker-compose down --remove-orphans
+	docker compose down --remove-orphans
 
 shell:
 	$(DOCKER_RUN) /bin/bash
 
 build:
-	docker-compose build
+	docker compose build
 
 install:
 	uv pip install -e ".[dev]"

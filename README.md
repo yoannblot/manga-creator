@@ -109,6 +109,8 @@ make shell      # Enter container shell for interactive work
 make format     # Auto-format code with Ruff
 make lint       # Check code style (read-only)
 make type-check # Run type checking with Pyright
+make mutation   # Mutation testing with mutmut: fails if one mutant survives
+make -j4 check  # All read-only checks in parallel (what the CI runs)
 ```
 
 See the [Makefile](Makefile) for all available commands.

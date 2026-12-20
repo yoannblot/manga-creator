@@ -2,6 +2,8 @@ from pathlib import Path
 from typing import final
 from unittest.mock import MagicMock
 
+import pytest
+
 from manga_creator.application.extract_pages_from_archive import (
     ExtractPagesFromArchiveCommand,
     ExtractPagesFromArchiveCommandHandler,
@@ -40,6 +42,11 @@ class TestExtractPagesFromArchiveCommandHandler:
     def test_it_creates_a_directory(self) -> None:
         self.sut.handle(ExtractPagesFromArchiveCommand(FAKE_ARCHIVE_PREFIX + '1.cbz'))
         self.file_repository.create_directory.assert_called_with(FAKE_ARCHIVE_PREFIX + '1')
+
+    def test_it_prints_the_number_of_extracted_images(self, capsys: pytest.CaptureFixture[str]) -> None:
+        archive_path = FAKE_ARCHIVE_PREFIX + '3.cbz'
+        self.sut.handle(ExtractPagesFromArchiveCommand(archive_path))
+        assert capsys.readouterr().out == f'3 images extracted from {archive_path}\n'
 
     def test_it_creates_one_image(self) -> None:
         directory: str = FAKE_ARCHIVE_PREFIX + '1'

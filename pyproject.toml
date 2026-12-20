@@ -19,6 +19,8 @@ dev = [
     "astroid>=4.0.2",
     "vulture>=2.14",
     "import-linter>=2.9",
+    "hypothesis>=6.150",
+    "mutmut>=3.4",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -28,3 +30,13 @@ packages = ["src/manga_creator"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 strict = true
+
+[tool.mutmut]
+source_paths = ["src/manga_creator/"]
+only_mutate = [
+    "src/manga_creator/domain/*",
+    "src/manga_creator/application/*",
+    "src/manga_creator/infrastructure/*",
+]
+also_copy = ["config_di.py"]
+pytest_add_cli_args_test_selection = ["tests/"]

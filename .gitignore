@@ -21,6 +21,8 @@ __pycache__/
 .coverage
 .pytest_cache/
 htmlcov/
+mutants/
+.hypothesis/
 
 # uv artifacts
 .python-version
