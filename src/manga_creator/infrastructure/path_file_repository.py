@@ -27,7 +27,7 @@ class PathFileRepository(FileRepository):
             path: The directory path to create.
         """
         output_directory = Path(path)
-        output_directory.mkdir(exist_ok=True)
+        output_directory.mkdir(parents=True, exist_ok=True)
 
     @override
     def create_file(self, path: str, content: bytes) -> None:
