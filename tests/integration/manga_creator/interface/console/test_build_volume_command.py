@@ -42,6 +42,17 @@ class TestBuildVolumeConsoleCommand:
         assert exc_info.value.code == 1
         assert capsys.readouterr().out == 'not a directory: /nowhere\n'
 
+    def test_it_exits_when_the_output_is_a_file(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        self._create_pages(tmp_path, 'Chapitre 1/1.jpg')
+        output = tmp_path / 'out'
+        output.touch()
+
+        with pytest.raises(SystemExit) as exc_info:
+            self.sut(['console.py', 'build-volume', 'Dr. Stone', '1', str(tmp_path / 'in'), str(output)])
+
+        assert exc_info.value.code == 1
+        assert str(output) in capsys.readouterr().out
+
     @pytest.mark.parametrize('arguments', [[], ['Dr. Stone', '1', 'in'], ['Dr. Stone', 'one', 'in', 'out']])
     def test_it_prints_usage_on_invalid_arguments(
         self, arguments: list[str], capsys: pytest.CaptureFixture[str]

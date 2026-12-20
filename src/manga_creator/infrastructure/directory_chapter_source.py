@@ -12,6 +12,7 @@ from manga_creator.domain.manga_page import MangaPage
 from manga_creator.domain.page_image import PageImage
 
 IMAGE_EXTENSIONS = frozenset({'jpg', 'jpeg', 'png', 'webp'})
+IGNORED_EXTENSIONS = frozenset({'db', 'ini', 'nfo', 'txt', 'xml'})
 
 
 @dataclass(frozen=True)
@@ -45,12 +46,17 @@ def _find_chapters(location: str) -> dict[int, Path]:
 
 
 def _find_pages(chapter: Path) -> dict[int, Path]:
-    return _index_by_number([path for path in _visible_entries(chapter) if _extension(path) in IMAGE_EXTENSIONS])
+    pages = [path for path in _visible_entries(chapter) if _extension(path) not in IGNORED_EXTENSIONS]
+    for path in pages:
+        # Skipping it would silently lose a page when it is the last one of the chapter
+        if _extension(path) not in IMAGE_EXTENSIONS:
+            raise UnreadableSourceError(str(path), 'unsupported page format')
+    return _index_by_number(pages)
 
 
 def _visible_entries(directory: Path) -> list[Path]:
-    """List entries, without hidden ones such as macOS '._001.jpg' files."""
-    return [path for path in directory.iterdir() if not path.name.startswith('.')]
+    """List entries, without hidden ones nor the '__MACOSX' directory of macOS archives."""
+    return [path for path in directory.iterdir() if not path.name.startswith(('.', '__MACOSX'))]
 
 
 def _extension(path: Path) -> str:

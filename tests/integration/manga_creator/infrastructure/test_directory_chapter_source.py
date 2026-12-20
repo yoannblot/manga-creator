@@ -36,8 +36,24 @@ class TestDirectoryChapterSource:
         ]
 
     def test_it_ignores_hidden_and_non_image_files(self, tmp_path: Path) -> None:
-        create_files(tmp_path, 'cover.jpg', '.git/1.jpg', 'Dr. 1/1.jpeg', 'Dr. 1/._2.jpg', 'Dr. 1/notes.txt')
+        create_files(
+            tmp_path,
+            'cover.jpg',
+            '.git/1.jpg',
+            '__MACOSX/1.jpg',
+            'Dr. 1/1.jpeg',
+            'Dr. 1/._2.jpg',
+            'Dr. 1/notes.txt',
+            'Dr. 1/Thumbs.db',
+        )
         assert [image.file_name() for image in self.sut.read_images(str(tmp_path))] == ['0001-001.jpeg']
+
+    @pytest.mark.parametrize('name', ['2.gif', '2.tif', '2'])
+    def test_it_rejects_an_unsupported_page_format(self, tmp_path: Path, name: str) -> None:
+        create_files(tmp_path, 'ch 1/1.jpg', f'ch 1/{name}')
+        with pytest.raises(UnreadableSourceError) as exc_info:
+            _ = self.sut.get_chapters(str(tmp_path))
+        assert str(exc_info.value) == f'unsupported page format: {tmp_path}/ch 1/{name}'
 
     def test_it_rejects_a_missing_directory(self) -> None:
         with pytest.raises(UnreadableSourceError) as exc_info:

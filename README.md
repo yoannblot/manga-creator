@@ -131,7 +131,7 @@ docker compose run --rm -v ~/Mangas:/data app python console.py build-volume "Dr
 ```
 
 This writes `~/Mangas/ebooks/Dr. Stone - Tome 01.cbz`. Nothing is written if a chapter or a page is missing.
-Accepted images: jpg, jpeg, png, webp.
+Accepted images: jpg, jpeg, png, webp. Keep the output directory outside the volume directory.
 
 To support another storage or e-book format, implement the `ChapterSource` or `VolumeExporter` port
 and bind it in `config_di.py`.

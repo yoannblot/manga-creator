@@ -34,6 +34,6 @@ class BuildVolumeConsoleCommand(ConsoleCommand):
         _, _, series, volume_number, source, output_directory = arguments
         try:
             self.handler.handle(BuildVolumeCommand(series, int(volume_number), source, output_directory))
-        except (UnreadableSourceError, IncompleteVolumeError) as error:
+        except (UnreadableSourceError, IncompleteVolumeError, OSError) as error:
             print(error)
             sys.exit(1)
